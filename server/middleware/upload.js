@@ -4,7 +4,10 @@ import fs from 'fs'
 import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-export const uploadsDir = path.join(__dirname, '../uploads')
+// Vercel serverless filesystem is read-only except /tmp
+export const uploadsDir = process.env.VERCEL
+  ? path.join('/tmp', 'eventora-uploads')
+  : path.join(__dirname, '../uploads')
 
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true })

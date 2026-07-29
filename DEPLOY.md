@@ -1,74 +1,65 @@
-# Deploy Eventora FREE (no paid domain)
+# Deploy Eventora FREE (Vercel + Neon — no credit card)
 
-You get a free public URL like: `https://eventora-xxxx.onrender.com`
+You get a free public URL like: `https://eventora.vercel.app`
 
-## What you need (all free)
+## What you need (all free, no card)
 
 1. **Neon** — free PostgreSQL → https://console.neon.tech  
-2. **GitHub** — host the code → https://github.com  
-3. **Render** — free web hosting → https://render.com  
+2. **Vercel** — free hosting → https://vercel.com (login with GitHub)
 
 ---
 
 ## Step 1 — Free database (Neon)
 
-1. Sign up at Neon  
-2. Create a project (name: `eventora`)  
-3. Copy the **connection string** (looks like `postgresql://...@ep-....neon.tech/neondb?sslmode=require`)
+1. Sign up at https://console.neon.tech  
+2. Create a project named `eventora`  
+3. Copy the **connection string**  
+   (looks like `postgresql://...@ep-....neon.tech/neondb?sslmode=require`)
 
 ---
 
 ## Step 2 — Push code to GitHub
 
-In the project folder:
-
-```bash
-git init
-git add .
-git commit -m "Prepare Eventora for free Render deploy"
-```
-
-Create a new empty repo on GitHub named `eventora`, then:
-
-```bash
-git remote add origin https://github.com/YOUR_USERNAME/eventora.git
-git branch -M main
-git push -u origin main
-```
+Make sure your latest code is on:
+`https://github.com/DanielRoy139/Eventora`
 
 ---
 
-## Step 3 — Deploy on Render (free subdomain)
+## Step 3 — Deploy on Vercel (free)
 
-1. Sign up at https://render.com with GitHub  
-2. **New → Blueprint** → select your `eventora` repo  
-   (or **New → Web Service** → connect the repo)  
-3. Settings (if not using Blueprint):
-   - **Build Command:** `npm run install:all && npm run build`
-   - **Start Command:** `npm start`
-   - **Instance type:** Free  
-4. Environment variables:
+1. Go to https://vercel.com → **Add New → Project**  
+2. Import **DanielRoy139/Eventora**  
+3. Leave Framework as Other / Vite settings from `vercel.json`  
+4. Add **Environment Variables**:
 
 | Key | Value |
 |-----|--------|
-| `NODE_ENV` | `production` |
-| `SERVE_CLIENT` | `true` |
+| `DATABASE_URL` | Neon connection string |
+| `JWT_SECRET` | any long random text |
 | `SKIP_DB_CREATE` | `true` |
-| `JWT_SECRET` | any long random string |
-| `DATABASE_URL` | paste Neon connection string |
-| `APP_URL` | your Render URL after first deploy (e.g. `https://eventora.onrender.com`) |
+| `APP_URL` | your Vercel URL after first deploy (e.g. `https://eventora.vercel.app`) |
 
 5. Click **Deploy**  
-6. Wait 5–10 minutes (free tier is slow on first boot)  
+6. Wait a few minutes  
 7. Open your site → `/api/health` should return `"status":"ok"`
 
-Demo logins still work after seed:  
+Demo logins after auto-seed:  
 `customer@eventora.pk` / `business@eventora.pk` / `admin@eventora.pk` — password `password123`
 
 ---
 
 ## Notes
 
-- Free Render apps **sleep** after ~15 min idle; first visit can take 30–60s to wake.  
-- Uploaded images on free disk may reset when the service restarts — seed Unsplash URLs still work.  
-- No custom paid domain needed — use the free `*.onrender.com` URL for your FYP demo.
+- Vercel free tier does **not** require a credit card for personal projects.  
+- New owner image uploads may not persist on free serverless storage — curated catering/decoration images are included.  
+- First API request after idle can be slower (cold start).  
+- If `/api/health` fails, check Vercel → Project → Logs for `DATABASE_URL` errors.
+
+## Optional: seed Neon from your PC
+
+```powershell
+cd "C:\Users\Danial Khan\Projects\eventora\server"
+$env:DATABASE_URL="paste-neon-connection-string-here"
+$env:SKIP_DB_CREATE="true"
+npm run db:setup
+```
