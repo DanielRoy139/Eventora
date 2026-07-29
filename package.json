@@ -1,0 +1,27 @@
+{
+  "name": "eventora",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smart Event Venue Booking & Management System",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "npm run dev --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "install:all": "npm install && npm install --prefix client && npm install --prefix server",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "vercel:login": "node node_modules/vercel/dist/vc.js login",
+    "deploy": "npm run build --prefix client && node node_modules/vercel/dist/vc.js --prod",
+    "db:setup": "npm run db:setup --prefix server",
+    "db:check": "npm run db:check --prefix server",
+    "db:fix-users": "npm run db:fix-users --prefix server",
+    "db:fix-bookings": "npm run db:fix-bookings --prefix server"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "vercel": "^41.0.0"
+  }
+}

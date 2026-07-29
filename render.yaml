@@ -1,0 +1,28 @@
+# Free live deploy on Render (*.onrender.com)
+# 1. Create a free Neon Postgres DB → copy connection string
+# 2. Push this repo to GitHub
+# 3. Render → New → Blueprint → select this repo
+# 4. Set DATABASE_URL and APP_URL in the dashboard
+
+services:
+  - type: web
+    name: eventora
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm run install:all && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_CLIENT
+        value: true
+      - key: SKIP_DB_CREATE
+        value: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_URL
+        sync: false

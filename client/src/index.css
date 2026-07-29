@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-velvet-cream text-velvet-charcoal font-sans antialiased;
+  }
+
+  ::selection {
+    @apply bg-velvet-burgundy text-white;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-velvet-burgundy px-6 py-3 font-medium text-white shadow-velvet transition-all hover:bg-velvet-burgundy-dark hover:shadow-lg active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-velvet-gold bg-transparent px-6 py-3 font-medium text-velvet-burgundy transition-all hover:bg-velvet-gold hover:text-white;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 font-medium text-velvet-charcoal transition-colors hover:bg-velvet-burgundy/5;
+  }
+
+  .card-velvet {
+    @apply rounded-2xl border border-velvet-gold/20 bg-white shadow-card transition-all hover:shadow-velvet;
+  }
+
+  .input-velvet {
+    @apply w-full rounded-xl border border-velvet-gold/30 bg-white px-4 py-3 text-velvet-charcoal outline-none transition-all placeholder:text-gray-400 focus:border-velvet-burgundy focus:ring-2 focus:ring-velvet-burgundy/20;
+  }
+
+  /* Custom select arrow — hides native OS/browser chevron */
+  select.input-velvet,
+  .select-velvet {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237B1E3A' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 1.1rem 1.1rem;
+    cursor: pointer;
+  }
+
+  select.input-velvet:focus,
+  .select-velvet:focus {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235A1529' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  select.input-velvet::-ms-expand,
+  .select-velvet::-ms-expand {
+    display: none;
+  }
+
+  .badge-verified {
+    @apply inline-flex items-center gap-1 rounded-full bg-velvet-gold/15 px-2.5 py-0.5 text-xs font-semibold text-velvet-burgundy;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-semibold text-velvet-charcoal md:text-4xl;
+  }
+
+  .glass-panel {
+    @apply rounded-2xl border border-white/30 bg-white/80 shadow-card backdrop-blur-md;
+  }
+}
+
+@layer utilities {
+  .text-gradient-gold {
+    @apply bg-gold-shimmer bg-clip-text text-transparent;
+  }
+}

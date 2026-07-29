@@ -1,0 +1,23 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+coverage/
+# Keep curated package/theme images in git for free hosting
+# Ignore only runtime venue uploads
+server/uploads/venue-*
+server/uploads/*
+!server/uploads/.gitkeep
+!server/uploads/Basic-Package.png
+!server/uploads/Premium-BBQ-Package.png
+!server/uploads/Deluxe-Wedding-Package.png
+!server/uploads/Hi-Tea-Package.png
+!server/uploads/mehndi-setup.png
+!server/uploads/walima-setup.png
+!server/uploads/barat-setup.png
+!server/uploads/corporate-setup.png
