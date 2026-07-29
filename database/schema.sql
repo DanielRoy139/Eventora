@@ -48,7 +48,6 @@ CREATE TABLE IF NOT EXISTS venues (
     address TEXT,
     city VARCHAR(100),
     area VARCHAR(100),
-    address TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
