@@ -30,60 +30,64 @@ import SiteWishlist from './pages/SiteWishlist'
 import SettingsPage from './pages/dashboard/SettingsPage'
 import MessagesPage from './pages/dashboard/MessagesPage'
 import NotFound from './pages/NotFound'
+import ScrollReveal from './components/ScrollReveal'
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<MainLayout />}>
-        <Route index element={<Home />} />
-        <Route path="venues" element={<Venues />} />
-        <Route path="venues/:id" element={<VenueDetail />} />
-        <Route path="compare" element={<Compare />} />
-        <Route path="budget-planner" element={<BudgetPlanner />} />
-        <Route path="package-builder" element={<PackageBuilder />} />
-        <Route path="catering" element={<Catering />} />
-        <Route path="catering/compare" element={<CateringCompare />} />
-        <Route path="decoration" element={<Decoration />} />
-        <Route path="notifications" element={<SiteNotifications />} />
-        <Route path="wishlist" element={<SiteWishlist />} />
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Register />} />
-      </Route>
+    <>
+      <ScrollReveal />
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route index element={<Home />} />
+          <Route path="venues" element={<Venues />} />
+          <Route path="venues/:id" element={<VenueDetail />} />
+          <Route path="compare" element={<Compare />} />
+          <Route path="budget-planner" element={<BudgetPlanner />} />
+          <Route path="package-builder" element={<PackageBuilder />} />
+          <Route path="catering" element={<Catering />} />
+          <Route path="catering/compare" element={<CateringCompare />} />
+          <Route path="decoration" element={<Decoration />} />
+          <Route path="notifications" element={<SiteNotifications />} />
+          <Route path="wishlist" element={<SiteWishlist />} />
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+        </Route>
 
-      <Route path="dashboard" element={<DashboardLayout role="customer" />}>
-        <Route index element={<CustomerDashboard />} />
-        <Route path="bookings" element={<MyBookings />} />
-        <Route path="wishlist" element={<WishlistPage />} />
-        <Route path="notifications" element={<NotificationsPage title="My Notifications" subtitle="Booking updates and alerts" />} />
-        <Route path="messages" element={<MessagesPage title="Messages" subtitle="Chat with venues and Eventora support" />} />
-        <Route path="profile" element={<Profile />} />
-        <Route path="settings" element={<SettingsPage role="customer" />} />
-      </Route>
+        <Route path="dashboard" element={<DashboardLayout role="customer" />}>
+          <Route index element={<CustomerDashboard />} />
+          <Route path="bookings" element={<MyBookings />} />
+          <Route path="wishlist" element={<WishlistPage />} />
+          <Route path="notifications" element={<NotificationsPage title="My Notifications" subtitle="Booking updates and alerts" />} />
+          <Route path="messages" element={<MessagesPage title="Messages" subtitle="Chat with venues and Eventora support" />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="settings" element={<SettingsPage role="customer" />} />
+        </Route>
 
-      <Route path="business" element={<DashboardLayout role="business" />}>
-        <Route index element={<BusinessDashboard />} />
-        <Route path="listings" element={<BusinessListings />} />
-        <Route path="availability" element={<BusinessAvailability />} />
-        <Route path="bookings" element={<BusinessBookings />} />
-        <Route path="notifications" element={<NotificationsPage title="Business Notifications" subtitle="Booking requests and verification updates" />} />
-        <Route path="messages" element={<MessagesPage title="Messages" subtitle="Reply to customers and contact Eventora admin" />} />
-        <Route path="analytics" element={<BusinessDashboard />} />
-        <Route path="settings" element={<SettingsPage role="business" />} />
-      </Route>
+        <Route path="business" element={<DashboardLayout role="business" />}>
+          <Route index element={<BusinessDashboard />} />
+          <Route path="listings" element={<BusinessListings />} />
+          <Route path="availability" element={<BusinessAvailability />} />
+          <Route path="bookings" element={<BusinessBookings />} />
+          <Route path="notifications" element={<NotificationsPage title="Business Notifications" subtitle="Booking requests and verification updates" />} />
+          <Route path="messages" element={<MessagesPage title="Messages" subtitle="Reply to customers and contact Eventora admin" />} />
+          <Route path="analytics" element={<BusinessDashboard />} />
+          <Route path="settings" element={<SettingsPage role="business" />} />
+        </Route>
 
-      <Route path="admin" element={<DashboardLayout role="admin" />}>
-        <Route index element={<AdminDashboard />} />
-        <Route path="users" element={<Navigate to="/admin/users/customers" replace />} />
-        <Route path="users/:roleKey" element={<AdminUsers />} />
-        <Route path="verification" element={<AdminVerification />} />
-        <Route path="verified-businesses" element={<AdminVerifiedBusinesses />} />
-        <Route path="notifications" element={<NotificationsPage title="Admin Notifications" subtitle="Platform alerts and verification activity" />} />
-        <Route path="messages" element={<MessagesPage title="Messages" subtitle="Chat with customers and business owners" />} />
-        <Route path="reports" element={<AdminDashboard />} />
-        <Route path="settings" element={<SettingsPage role="admin" />} />
-      </Route>
+        <Route path="admin" element={<DashboardLayout role="admin" />}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="users" element={<Navigate to="/admin/users/customers" replace />} />
+          <Route path="users/:roleKey" element={<AdminUsers />} />
+          <Route path="verification" element={<AdminVerification />} />
+          <Route path="verified-businesses" element={<AdminVerifiedBusinesses />} />
+          <Route path="notifications" element={<NotificationsPage title="Admin Notifications" subtitle="Platform alerts and verification activity" />} />
+          <Route path="messages" element={<MessagesPage title="Messages" subtitle="Chat with customers and business owners" />} />
+          <Route path="reports" element={<AdminDashboard />} />
+          <Route path="settings" element={<SettingsPage role="admin" />} />
+        </Route>
 
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
   )
 }

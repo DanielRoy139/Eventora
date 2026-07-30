@@ -91,12 +91,12 @@ export default function Home() {
     <div>
       <section className="relative overflow-hidden bg-velvet-gradient px-4 py-20 lg:py-28">
         <div className="relative mx-auto max-w-7xl text-center">
-          <span className="inline-block rounded-full border border-velvet-gold/40 bg-velvet-gold/10 px-4 py-1.5 text-sm font-medium text-velvet-gold-light">Smart Event Planning Platform</span>
-          <h1 className="mt-6 font-display text-4xl font-bold leading-tight text-white md:text-6xl">
+          <span data-scroll-reveal className="inline-block rounded-full border border-velvet-gold/40 bg-velvet-gold/10 px-4 py-1.5 text-sm font-medium text-velvet-gold-light">Smart Event Planning Platform</span>
+          <h1 data-scroll-reveal className="mt-6 font-display text-4xl font-bold leading-tight text-white md:text-6xl">
             Plan Your Perfect <span className="block text-velvet-gold">Event in One Place</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-white/70">Search venues, compare catering packages, explore decoration themes, and estimate your budget — all through Eventora.</p>
-          <div className="mx-auto mt-10 max-w-4xl"><SearchBar /></div>
+          <p data-scroll-reveal className="mx-auto mt-6 max-w-2xl text-lg text-white/70">Search venues, compare catering packages, explore decoration themes, and estimate your budget — all through Eventora.</p>
+          <div data-scroll-reveal className="mx-auto mt-10 max-w-4xl"><SearchBar /></div>
         </div>
       </section>
 
