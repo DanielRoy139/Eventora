@@ -4,7 +4,7 @@ import ChatWidget from '../components/ChatWidget'
 
 export default function MainLayout() {
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <Navbar />
       <main className="min-w-0 flex-1 pb-20 sm:pb-0">
         <Outlet />

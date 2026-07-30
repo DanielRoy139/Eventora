@@ -94,13 +94,34 @@ export default function EventGallerySlider({ images = [], venueName = 'Venue' })
 
       {needsSlider && (
         <>
-          <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="absolute -top-12 right-0 hidden items-center gap-2 sm:flex">
             <button
               type="button"
               onClick={goPrev}
               disabled={index === 0}
               aria-label="Previous gallery images"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-velvet-burgundy text-white shadow-sm transition hover:bg-velvet-burgundy-dark disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full bg-velvet-burgundy text-white shadow-sm transition hover:bg-velvet-burgundy-dark disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              disabled={index >= maxIndex}
+              aria-label="Next gallery images"
+              className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full bg-velvet-burgundy text-white shadow-sm transition hover:bg-velvet-burgundy-dark disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between gap-3 sm:justify-center">
+            <button
+              type="button"
+              onClick={goPrev}
+              disabled={index === 0}
+              aria-label="Previous gallery images"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-velvet-burgundy text-white shadow-sm transition hover:bg-velvet-burgundy-dark disabled:cursor-not-allowed disabled:opacity-35 sm:hidden"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -122,7 +143,7 @@ export default function EventGallerySlider({ images = [], venueName = 'Venue' })
               onClick={goNext}
               disabled={index >= maxIndex}
               aria-label="Next gallery images"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-velvet-burgundy text-white shadow-sm transition hover:bg-velvet-burgundy-dark disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-velvet-burgundy text-white shadow-sm transition hover:bg-velvet-burgundy-dark disabled:cursor-not-allowed disabled:opacity-35 sm:hidden"
             >
               <ChevronRight className="h-5 w-5" />
             </button>

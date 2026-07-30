@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Menu, X, User, Building2, LogOut } from 'lucide-react'
+import { Menu, X, User, Building2, LogOut, Heart, Bell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import NotificationBell from './NotificationBell'
@@ -42,7 +42,7 @@ export default function Navbar() {
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-velvet-burgundy shadow-velvet">
             <span className="font-display text-base font-bold text-velvet-gold">E</span>
           </div>
-          <span className="font-display text-xl font-semibold text-velvet-burgundy">
+          <span className="font-display text-xl font-semibold text-velvet-burgundy max-[370px]:hidden">
             Eventora
           </span>
         </Link>
@@ -106,17 +106,71 @@ export default function Navbar() {
           )}
         </div>
 
-        <button
-          className="ml-auto flex h-11 w-11 items-center justify-center rounded-xl hover:bg-velvet-burgundy/5 lg:hidden"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle menu"
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        <div className="ml-auto flex items-center lg:hidden">
+          {user?.role === 'customer' && (
+            <Link
+              to="/wishlist"
+              onClick={() => setOpen(false)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-velvet-charcoal transition-colors hover:bg-velvet-burgundy/5 hover:text-velvet-burgundy"
+              aria-label="Wishlist"
+              title="Wishlist"
+            >
+              <Heart className="h-5 w-5" />
+            </Link>
+          )}
+          {user && (
+            <Link
+              to="/notifications"
+              onClick={() => setOpen(false)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-velvet-charcoal transition-colors hover:bg-velvet-burgundy/5 hover:text-velvet-burgundy"
+              aria-label="Notifications"
+              title="Notifications"
+            >
+              <Bell className="h-5 w-5" />
+            </Link>
+          )}
+          {user && (
+            <Link
+              to={dashboardPath}
+              onClick={() => setOpen(false)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-velvet-charcoal transition-colors hover:bg-velvet-burgundy/5 hover:text-velvet-burgundy"
+              aria-label="Dashboard"
+              title="Dashboard"
+            >
+              <User className="h-5 w-5" />
+            </Link>
+          )}
+          <button
+            type="button"
+            className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-velvet-burgundy/5"
+            onClick={() => setOpen((value) => !value)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+          >
+            <span className="relative block h-6 w-6">
+              <Menu
+                className={`absolute inset-0 h-6 w-6 transition-all duration-300 ${
+                  open ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100'
+                }`}
+              />
+              <X
+                className={`absolute inset-0 h-6 w-6 transition-all duration-300 ${
+                  open ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0'
+                }`}
+              />
+            </span>
+          </button>
+        </div>
       </div>
 
-      {open && (
-        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-velvet-gold/20 bg-white px-4 py-4 shadow-xl lg:hidden">
+      <div
+        className={`overflow-hidden bg-white shadow-xl transition-all duration-500 ease-out lg:hidden ${
+          open
+            ? 'max-h-[calc(100dvh-4rem)] translate-y-0 border-t border-velvet-gold/20 opacity-100'
+            : 'pointer-events-none max-h-0 -translate-y-2 border-t border-transparent opacity-0'
+        }`}
+      >
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto px-4 py-4">
           <nav className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <NavLink
@@ -130,29 +184,16 @@ export default function Navbar() {
             ))}
             <hr className="my-2 border-velvet-gold/20" />
             {user ? (
-              <>
-                {user.role === 'customer' && (
-                  <Link to="/wishlist" onClick={() => setOpen(false)} className="rounded-lg px-4 py-3">
-                    Wishlist
-                  </Link>
-                )}
-                <Link to="/notifications" onClick={() => setOpen(false)} className="rounded-lg px-4 py-3">
-                  Notifications
-                </Link>
-                <Link to={dashboardPath} onClick={() => setOpen(false)} className="rounded-lg px-4 py-3">
-                  Dashboard
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    logout()
-                    setOpen(false)
-                  }}
-                  className="rounded-lg px-4 py-3 text-left text-red-600"
-                >
-                  Logout
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => {
+                  logout()
+                  setOpen(false)
+                }}
+                className="flex min-h-11 items-center gap-2 rounded-lg px-4 py-3 text-left text-red-600 hover:bg-red-50"
+              >
+                <LogOut className="h-4 w-4" /> Logout
+              </button>
             ) : (
               <>
                 <Link to="/login" onClick={() => setOpen(false)} className="rounded-lg px-4 py-3">
@@ -165,7 +206,7 @@ export default function Navbar() {
             )}
           </nav>
         </div>
-      )}
+      </div>
     </header>
   )
 }

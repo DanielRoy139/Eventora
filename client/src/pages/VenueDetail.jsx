@@ -440,8 +440,8 @@ export default function VenueDetail() {
             <FAQSection faqs={venue.faqs} />
           </div>
 
-          <div className="space-y-6">
-            <div className="card-velvet p-5 sm:p-6 lg:sticky lg:top-24">
+          <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+            <div className="card-velvet p-5 sm:p-6">
               <p className="text-sm text-gray-500">Starting from</p>
               <p className="font-display text-2xl font-bold text-velvet-burgundy">
                 {formatPriceRange(venue.price_min || venue.priceMin, venue.price_max || venue.priceMax)}
@@ -602,8 +602,18 @@ export default function VenueDetail() {
                     />
                   </div>
                   {bookingError && <p className="text-sm text-red-600">{bookingError}</p>}
-                  <button type="submit" disabled={submitting} className="btn-primary hidden w-full lg:flex">
+                  <button type="submit" disabled={submitting} className="btn-primary w-full">
+                    <Send className="h-4 w-4" />
                     {submitting ? 'Submitting...' : 'Submit Request'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={startChatWithBusiness}
+                    disabled={messaging}
+                    className="btn-secondary w-full"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    {messaging ? 'Opening chat...' : 'Message Business'}
                   </button>
                 </form>
               )}
@@ -644,32 +654,20 @@ export default function VenueDetail() {
         </div>
       </div>
 
-      {!bookingSent && (
+      {!showBookingForm && !bookingSent && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-velvet-gold/25 bg-white/95 p-3 shadow-[0_-12px_35px_rgba(36,31,36,0.14)] backdrop-blur-md lg:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-[11px] uppercase tracking-wide text-gray-400">
-                {showBookingForm ? 'Ready to send' : 'Starting from'}
+                Starting from
               </p>
               <p className="truncate font-display font-semibold text-velvet-burgundy">
-                {showBookingForm ? `${selectedAddonIds.length} add-ons selected` : formatPrice(venueBasePrice)}
+                {formatPrice(venueBasePrice)}
               </p>
             </div>
-            {showBookingForm ? (
-              <button
-                type="submit"
-                form="venue-booking-form"
-                disabled={submitting}
-                className="btn-primary min-h-12 shrink-0 px-5"
-              >
-                <Send className="h-4 w-4" />
-                {submitting ? 'Sending...' : 'Submit Request'}
-              </button>
-            ) : (
-              <button type="button" onClick={openBooking} className="btn-primary min-h-12 shrink-0 px-5">
-                <Send className="h-4 w-4" /> Book Now
-              </button>
-            )}
+            <button type="button" onClick={openBooking} className="btn-primary min-h-12 shrink-0 px-5">
+              <Send className="h-4 w-4" /> Book Now
+            </button>
           </div>
         </div>
       )}
