@@ -29,7 +29,7 @@ export default function BusinessBookings() {
 
   return (
     <div className="card-velvet p-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-semibold">Booking Requests Inbox</h2>
           <p className="text-sm text-gray-500">Accept or reject customer hall booking requests</p>
@@ -68,10 +68,10 @@ export default function BusinessBookings() {
                 <div className="mt-2"><BookingStatusBadge status={b.status} /></div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => updateStatus(b.id, 'contacted')} className="rounded-lg bg-blue-100 px-3 py-1.5 text-xs font-medium text-blue-800">Contacted</button>
-                <button onClick={() => updateStatus(b.id, 'visit_scheduled')} className="rounded-lg bg-purple-100 px-3 py-1.5 text-xs font-medium text-purple-800">Schedule Visit</button>
-                <button onClick={() => updateStatus(b.id, 'accepted')} className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-medium text-emerald-800">Accept</button>
-                <button onClick={() => updateStatus(b.id, 'rejected')} className="rounded-lg bg-red-100 px-3 py-1.5 text-xs font-medium text-red-700">Reject</button>
+                <button onClick={() => updateStatus(b.id, 'contacted')} className="min-h-11 rounded-lg bg-blue-100 px-3 py-2 text-xs font-medium text-blue-800">Contacted</button>
+                <button onClick={() => updateStatus(b.id, 'visit_scheduled')} className="min-h-11 rounded-lg bg-purple-100 px-3 py-2 text-xs font-medium text-purple-800">Schedule Visit</button>
+                <button onClick={() => updateStatus(b.id, 'accepted')} className="min-h-11 rounded-lg bg-emerald-100 px-3 py-2 text-xs font-medium text-emerald-800">Accept</button>
+                <button onClick={() => updateStatus(b.id, 'rejected')} className="min-h-11 rounded-lg bg-red-100 px-3 py-2 text-xs font-medium text-red-700">Reject</button>
               </div>
             </div>
           </div>

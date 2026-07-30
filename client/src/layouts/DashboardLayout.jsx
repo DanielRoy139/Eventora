@@ -1,5 +1,5 @@
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   LayoutDashboard, Heart, Calendar, Bell, User, Building2,
   BarChart3, Settings, Shield, Users, FileCheck, LogOut, Clock,
@@ -166,6 +166,20 @@ export default function DashboardLayout({ role }) {
   const messagesHref =
     role === 'business' ? '/business/messages' : role === 'admin' ? '/admin/messages' : '/dashboard/messages'
 
+  useEffect(() => {
+    if (!mobileOpen) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [mobileOpen])
+
   return (
     <div className="flex min-h-screen overflow-x-hidden bg-velvet-cream">
       <UnreadMessagesTracker onCountChange={onCountChange} />
@@ -245,9 +259,9 @@ export default function DashboardLayout({ role }) {
       </aside>
 
       <div className={`flex min-w-0 flex-1 flex-col transition-all duration-300 ${collapsed ? 'lg:ml-20' : 'lg:ml-64'}`}>
-        <header className="border-b border-velvet-gold/20 bg-white px-6 py-4 lg:px-8">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
+        <header className="border-b border-velvet-gold/20 bg-white px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
@@ -265,14 +279,14 @@ export default function DashboardLayout({ role }) {
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <h1 className="truncate font-display text-xl font-semibold text-velvet-charcoal sm:text-2xl">
+              <h1 className="truncate font-display text-lg font-semibold text-velvet-charcoal sm:text-2xl">
                 {titles[role]}
               </h1>
             </div>
             <div className="flex items-center gap-1">
               <Link
                 to={messagesHref}
-                className="relative rounded-lg p-2 text-velvet-charcoal transition-colors hover:bg-velvet-burgundy/5 hover:text-velvet-burgundy"
+                className="relative flex h-11 w-11 items-center justify-center rounded-xl text-velvet-charcoal transition-colors hover:bg-velvet-burgundy/5 hover:text-velvet-burgundy"
                 title="Messages"
                 aria-label="Messages"
               >
@@ -284,13 +298,14 @@ export default function DashboardLayout({ role }) {
                 )}
               </Link>
               <NotificationBell />
-              <Link to="/" className="btn-ghost text-sm">
-                ← Back to Site
+              <Link to="/" className="btn-ghost min-h-11 px-3 text-sm" aria-label="Back to Site">
+                <span className="sm:hidden">←</span>
+                <span className="hidden sm:inline">← Back to Site</span>
               </Link>
             </div>
           </div>
         </header>
-        <main className="flex-1 p-6 lg:p-8">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

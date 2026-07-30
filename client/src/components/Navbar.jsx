@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { Menu, X, User, Building2, LogOut } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import NotificationBell from './NotificationBell'
 import WishlistDropdown from './WishlistDropdown'
@@ -20,6 +20,20 @@ export default function Navbar() {
 
   const dashboardPath =
     user?.role === 'business' ? '/business' : user?.role === 'admin' ? '/admin' : '/dashboard'
+
+  useEffect(() => {
+    if (!open) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
 
   return (
     <header className="sticky top-0 z-50 border-b border-velvet-gold/20 bg-velvet-cream/95 backdrop-blur-md">
@@ -93,7 +107,7 @@ export default function Navbar() {
         </div>
 
         <button
-          className="ml-auto rounded-lg p-2 lg:hidden"
+          className="ml-auto flex h-11 w-11 items-center justify-center rounded-xl hover:bg-velvet-burgundy/5 lg:hidden"
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
         >
@@ -102,7 +116,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div className="border-t border-velvet-gold/20 bg-white px-4 py-4 lg:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-velvet-gold/20 bg-white px-4 py-4 shadow-xl lg:hidden">
           <nav className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <NavLink

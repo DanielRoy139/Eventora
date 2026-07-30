@@ -100,7 +100,7 @@ export default function PackageBuilder() {
         </div>
 
         <div className="mt-8 grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_390px]">
-          <main className="space-y-5">
+          <main className="order-2 space-y-5 lg:order-1">
             {[
               {
                 number: '01',
@@ -264,7 +264,7 @@ export default function PackageBuilder() {
             </section>
           </main>
 
-          <aside className="lg:sticky lg:top-24">
+          <aside className="order-1 lg:sticky lg:top-24 lg:order-2">
             <div className="overflow-hidden rounded-3xl border border-velvet-gold/20 bg-white">
               <div className="border-b border-velvet-gold/15 bg-velvet-cream/50 p-6">
                 <div className="flex items-center gap-3">

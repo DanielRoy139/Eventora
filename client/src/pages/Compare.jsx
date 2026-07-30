@@ -137,12 +137,12 @@ export default function Compare() {
                   key={v.id}
                   type="button"
                   onClick={() => addVenue(v)}
-                  className="group inline-flex items-center gap-2 rounded-full border border-dashed border-velvet-gold/40 bg-velvet-cream/40 px-4 py-2 text-sm font-medium text-gray-700 transition hover:border-velvet-burgundy hover:bg-velvet-burgundy/[0.06] hover:text-velvet-burgundy"
+                  className="group inline-flex max-w-full items-center gap-2 rounded-full border border-dashed border-velvet-gold/40 bg-velvet-cream/40 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:border-velvet-burgundy hover:bg-velvet-burgundy/[0.06] hover:text-velvet-burgundy"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-velvet-burgundy/10 text-velvet-burgundy transition group-hover:bg-velvet-burgundy group-hover:text-white">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-velvet-burgundy/10 text-velvet-burgundy transition group-hover:bg-velvet-burgundy group-hover:text-white">
                     <Plus className="h-3.5 w-3.5" />
                   </span>
-                  {v.name}
+                  <span className="truncate">{v.name}</span>
                 </button>
               ))}
             </div>
@@ -162,18 +162,18 @@ export default function Compare() {
           <section className="mt-7 overflow-hidden rounded-3xl border border-velvet-gold/20 bg-white">
             <div className="overflow-x-auto">
               <div
-                className="grid min-w-[640px]"
-                style={{ gridTemplateColumns: `160px repeat(${selected.length}, minmax(200px, 1fr))` }}
+                className="grid min-w-[560px]"
+                style={{ gridTemplateColumns: `120px repeat(${selected.length}, minmax(160px, 1fr))` }}
               >
                 {/* Header row */}
-                <div className="border-b border-velvet-gold/15 bg-velvet-cream/50 p-4" />
+                <div className="sticky left-0 z-10 border-b border-velvet-gold/15 bg-velvet-cream/95 p-4 backdrop-blur-sm" />
                 {selected.map((v) => (
                   <div key={v.id} className="relative border-b border-l border-velvet-gold/15 bg-velvet-cream/30 p-4">
                     <button
                       type="button"
                       onClick={() => removeVenue(v.id)}
                       aria-label={`Remove ${v.name}`}
-                      className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-gray-500 shadow-sm transition hover:bg-velvet-burgundy hover:text-white"
+                      className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-gray-500 shadow-sm transition hover:bg-velvet-burgundy hover:text-white"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -190,7 +190,7 @@ export default function Compare() {
                         </div>
                       )}
                     </div>
-                    <h3 className="mt-4 font-display text-lg font-semibold leading-snug text-velvet-charcoal">
+                    <h3 className="mt-4 line-clamp-2 font-display text-base font-semibold leading-snug text-velvet-charcoal sm:text-lg">
                       {v.name}
                     </h3>
                     <div className="mt-2 flex items-center gap-1 text-sm text-gray-500">
@@ -217,8 +217,8 @@ export default function Compare() {
                   return (
                     <div key={row.label} className="contents">
                       <div
-                        className={`flex items-center gap-2 border-b border-velvet-gold/10 px-4 py-4 text-sm font-semibold text-gray-600 ${
-                          index % 2 === 0 ? 'bg-white' : 'bg-velvet-cream/25'
+                        className={`sticky left-0 z-10 flex items-center gap-2 border-b border-velvet-gold/10 px-3 py-4 text-xs font-semibold text-gray-600 backdrop-blur-sm sm:px-4 sm:text-sm ${
+                          index % 2 === 0 ? 'bg-white/95' : 'bg-velvet-cream/95'
                         }`}
                       >
                         <Icon className="h-4 w-4 shrink-0 text-velvet-burgundy/70" />

@@ -79,7 +79,7 @@ export default function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative rounded-lg p-2 text-velvet-charcoal transition-colors hover:bg-velvet-burgundy/5 hover:text-velvet-burgundy"
+        className="relative flex h-11 w-11 items-center justify-center rounded-xl text-velvet-charcoal transition-colors hover:bg-velvet-burgundy/5 hover:text-velvet-burgundy"
         title="Notifications"
         aria-label="Notifications"
         aria-expanded={open}
@@ -93,7 +93,7 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-[min(100vw-1.5rem,22rem)] overflow-hidden rounded-2xl border border-velvet-gold/25 bg-white shadow-velvet animate-toast-in">
+        <div className="fixed left-3 right-3 top-16 z-50 overflow-hidden rounded-2xl border border-velvet-gold/25 bg-white shadow-velvet animate-toast-in sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[min(100vw-1.5rem,22rem)]">
           <div className="flex items-center justify-between border-b border-velvet-gold/15 px-4 py-3">
             <div>
               <p className="font-display text-sm font-semibold text-velvet-charcoal">Notifications</p>

@@ -73,38 +73,58 @@ export default function BusinessDashboard() {
       </div>
 
       <div className="card-velvet p-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg font-semibold">Recent Booking Requests</h2>
           <Link to="/business/bookings" className="text-sm text-velvet-burgundy hover:underline">View all</Link>
         </div>
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4">
           {loading && <p className="text-sm text-gray-400">Loading...</p>}
           {!loading && recent.length === 0 && (
             <p className="rounded-xl bg-velvet-cream p-6 text-center text-gray-500">No booking requests yet.</p>
           )}
           {recent.length > 0 && (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-velvet-gold/20 text-left text-gray-500">
-                  <th className="pb-3 pr-4">Customer</th>
-                  <th className="pb-3 pr-4">Venue</th>
-                  <th className="pb-3 pr-4">Date</th>
-                  <th className="pb-3 pr-4">Guests</th>
-                  <th className="pb-3">Status</th>
-                </tr>
-              </thead>
-              <tbody>
+            <>
+              <div className="space-y-3 md:hidden">
                 {recent.map((r) => (
-                  <tr key={r.id} className="border-b border-velvet-gold/10">
-                    <td className="py-3 pr-4 font-medium">{r.customer_name || '—'}</td>
-                    <td className="py-3 pr-4">{r.venue_name || `Venue #${r.venue_id}`}</td>
-                    <td className="py-3 pr-4">{String(r.event_date).slice(0, 10)}</td>
-                    <td className="py-3 pr-4">{r.guest_count}</td>
-                    <td className="py-3"><BookingStatusBadge status={r.status} /></td>
-                  </tr>
+                  <div key={r.id} className="rounded-xl bg-velvet-cream p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium">{r.customer_name || '—'}</p>
+                        <p className="mt-1 truncate text-sm text-gray-500">{r.venue_name || `Venue #${r.venue_id}`}</p>
+                        <p className="mt-1 text-xs text-gray-400">
+                          {String(r.event_date).slice(0, 10)} · {r.guest_count} guests
+                        </p>
+                      </div>
+                      <BookingStatusBadge status={r.status} />
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-velvet-gold/20 text-left text-gray-500">
+                      <th className="pb-3 pr-4">Customer</th>
+                      <th className="pb-3 pr-4">Venue</th>
+                      <th className="pb-3 pr-4">Date</th>
+                      <th className="pb-3 pr-4">Guests</th>
+                      <th className="pb-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recent.map((r) => (
+                      <tr key={r.id} className="border-b border-velvet-gold/10">
+                        <td className="py-3 pr-4 font-medium">{r.customer_name || '—'}</td>
+                        <td className="py-3 pr-4">{r.venue_name || `Venue #${r.venue_id}`}</td>
+                        <td className="py-3 pr-4">{String(r.event_date).slice(0, 10)}</td>
+                        <td className="py-3 pr-4">{r.guest_count}</td>
+                        <td className="py-3"><BookingStatusBadge status={r.status} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </div>

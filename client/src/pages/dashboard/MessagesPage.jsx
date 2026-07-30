@@ -222,9 +222,9 @@ export default function MessagesPage({
                 onClick={() => startAdminChat(u)}
                 className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-velvet-cream"
               >
-                <span>
-                  <span className="font-medium">{u.name}</span>
-                  <span className="ml-2 text-gray-500">{u.email}</span>
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{u.name}</span>
+                  <span className="block truncate text-xs text-gray-500">{u.email}</span>
                 </span>
                 <span className="rounded-full bg-velvet-burgundy/10 px-2 py-0.5 text-xs capitalize text-velvet-burgundy">
                   {u.role}
@@ -235,12 +235,12 @@ export default function MessagesPage({
         </div>
       )}
 
-      <div className="card-velvet grid min-h-[520px] overflow-hidden md:grid-cols-[280px_1fr]">
-        <aside className="border-b border-velvet-gold/15 md:border-b-0 md:border-r">
+      <div className="card-velvet grid min-h-[70dvh] overflow-hidden md:min-h-[520px] md:grid-cols-[280px_1fr]">
+        <aside className={`border-b border-velvet-gold/15 md:border-b-0 md:border-r ${activeId ? 'hidden md:block' : 'block'}`}>
           <div className="border-b border-velvet-gold/15 px-4 py-3 text-sm font-medium text-gray-600">
             Inbox
           </div>
-          <div className="max-h-[240px] overflow-y-auto md:max-h-[480px]">
+          <div className="max-h-[60dvh] overflow-y-auto md:max-h-[480px]">
             {loadingList && <p className="p-4 text-sm text-gray-400">Loading chats...</p>}
             {!loadingList && conversations.length === 0 && (
               <div className="p-6 text-center">
@@ -291,7 +291,7 @@ export default function MessagesPage({
           </div>
         </aside>
 
-        <section className="flex min-h-[320px] flex-col">
+        <section className={`flex min-h-[60dvh] flex-col md:min-h-[320px] ${activeId ? 'flex' : 'hidden md:flex'}`}>
           {!activeId && (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center text-gray-500">
               <MessageCircle className="h-10 w-10 text-velvet-burgundy/30" />
@@ -302,6 +302,16 @@ export default function MessagesPage({
           {activeId && (
             <>
               <div className="border-b border-velvet-gold/15 px-4 py-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveId(null)
+                    setSearchParams({})
+                  }}
+                  className="mb-2 text-sm font-medium text-velvet-burgundy md:hidden"
+                >
+                  ← Back to inbox
+                </button>
                 <p className="font-semibold">{active?.title || active?.subject || 'Conversation'}</p>
                 <p className="text-xs text-gray-500">
                   {active?.type?.replace(/_/g, ' · ') || 'Direct message'}
@@ -321,7 +331,7 @@ export default function MessagesPage({
                       className={`flex ${mine ? 'justify-end' : 'justify-start'}`}
                     >
                       <div
-                        className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm shadow-sm ${
+                        className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-sm sm:max-w-[80%] ${
                           mine
                             ? 'rounded-br-md bg-velvet-burgundy text-white'
                             : 'rounded-bl-md bg-white text-gray-800'
@@ -346,15 +356,15 @@ export default function MessagesPage({
 
               <form onSubmit={send} className="flex gap-2 border-t border-velvet-gold/15 p-3">
                 <input
-                  className="input-velvet flex-1"
+                  className="input-velvet min-w-0 flex-1"
                   placeholder="Type your message..."
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   maxLength={2000}
                 />
-                <button type="submit" disabled={sending || !draft.trim()} className="btn-primary shrink-0">
+                <button type="submit" disabled={sending || !draft.trim()} className="btn-primary shrink-0 px-3 sm:px-4">
                   <Send className="h-4 w-4" />
-                  {sending ? '...' : 'Send'}
+                  <span className="hidden sm:inline">{sending ? '...' : 'Send'}</span>
                 </button>
               </form>
             </>

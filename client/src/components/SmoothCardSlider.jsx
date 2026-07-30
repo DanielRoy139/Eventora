@@ -107,7 +107,7 @@ export default function SmoothCardSlider({
                 onClick={goPrev}
                 disabled={index === 0}
                 aria-label="Previous"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-velvet-burgundy text-white shadow-sm transition hover:bg-velvet-burgundy-dark disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-velvet-burgundy text-white shadow-sm transition hover:bg-velvet-burgundy-dark disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -116,7 +116,7 @@ export default function SmoothCardSlider({
                 onClick={goNext}
                 disabled={index >= maxIndex}
                 aria-label="Next"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-velvet-burgundy text-white shadow-sm transition hover:bg-velvet-burgundy-dark disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-velvet-burgundy text-white shadow-sm transition hover:bg-velvet-burgundy-dark disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>

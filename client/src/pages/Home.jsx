@@ -233,14 +233,14 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {decorationThemes.map((theme) => (
               <Link
                 key={theme.id}
                 to="/decoration"
                 className="group relative block overflow-hidden rounded-2xl border border-velvet-gold/20 bg-white"
               >
-                <div className="aspect-[3/4] overflow-hidden">
+                <div className="aspect-[16/10] overflow-hidden sm:aspect-[3/4]">
                   <img
                     src={theme.image_url || theme.image}
                     alt={theme.name}
@@ -251,7 +251,7 @@ export default function Home() {
                   <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-velvet-gold-light sm:text-xs">
                     {theme.theme_type || theme.type}
                   </p>
-                  <h3 className="mt-1 font-display text-base font-semibold sm:text-lg">{theme.name}</h3>
+                  <h3 className="mt-1 line-clamp-2 font-display text-base font-semibold sm:text-lg">{theme.name}</h3>
                 </div>
               </Link>
             ))}

@@ -124,7 +124,7 @@ export default function BusinessAddonServices() {
           </p>
         </div>
         {venues.length > 0 && (
-          <div className="min-w-[260px]">
+          <div className="w-full min-w-0 sm:min-w-[260px]">
             <label className="mb-1.5 block text-sm font-medium text-gray-700">Manage services for</label>
             <select
               className="input-velvet"
@@ -238,29 +238,29 @@ export default function BusinessAddonServices() {
             ) : (
               <div className="divide-y divide-velvet-gold/10">
                 {addons.map((addon) => (
-                  <div key={addon.id} className={`flex flex-wrap items-center gap-4 p-4 ${addon.active ? '' : 'bg-gray-50 opacity-65'}`}>
+                  <div key={addon.id} className={`flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 ${addon.active ? '' : 'bg-gray-50 opacity-65'}`}>
                     <button
                       type="button"
                       onClick={() => toggleActive(addon)}
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
                         addon.active ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-200 text-gray-400'
                       }`}
                       title={addon.active ? 'Disable service' : 'Enable service'}
                     >
                       {addon.active ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
                     </button>
-                    <div className="min-w-[150px] flex-1">
+                    <div className="min-w-0 flex-1">
                       <p className="font-medium text-velvet-charcoal">{addon.name}</p>
                       <p className="text-xs capitalize text-gray-400">{addon.category || 'services'}</p>
                     </div>
-                    <p className="min-w-[110px] text-right font-semibold text-velvet-burgundy">
+                    <p className="min-w-0 text-left font-semibold text-velvet-burgundy sm:min-w-[110px] sm:text-right">
                       {formatPrice(addon.price)}
                     </p>
                     <div className="flex items-center gap-1">
-                      <button type="button" onClick={() => editAddon(addon)} className="rounded-lg p-2 text-gray-500 hover:bg-velvet-cream hover:text-velvet-burgundy" title="Edit">
+                      <button type="button" onClick={() => editAddon(addon)} className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-velvet-cream hover:text-velvet-burgundy" title="Edit">
                         <Pencil className="h-4 w-4" />
                       </button>
-                      <button type="button" onClick={() => removeAddon(addon)} className="rounded-lg p-2 text-gray-500 hover:bg-red-50 hover:text-red-600" title="Delete">
+                      <button type="button" onClick={() => removeAddon(addon)} className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600" title="Delete">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>

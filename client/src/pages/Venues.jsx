@@ -209,11 +209,32 @@ export default function Venues() {
 
         <SearchBar className="mb-8" areaOptions={areaOptions} />
 
-        <div className="flex gap-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
           {/* Sidebar Filters */}
-          <aside className={`w-72 flex-shrink-0 ${showFilters ? 'block' : 'hidden lg:block'}`}>
-            <div className="card-velvet sticky top-24 p-6">
-              <h3 className="font-display text-lg font-semibold">Filters</h3>
+          {showFilters && (
+            <button
+              type="button"
+              aria-label="Close filters"
+              onClick={() => setShowFilters(false)}
+              className="fixed inset-0 z-40 bg-velvet-charcoal/50 backdrop-blur-sm lg:hidden"
+            />
+          )}
+          <aside
+            className={`fixed inset-y-0 left-0 z-50 w-[min(100vw,20rem)] flex-shrink-0 overflow-y-auto bg-velvet-cream p-4 shadow-2xl transition-transform duration-300 ease-out lg:static lg:z-auto lg:w-72 lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none ${
+              showFilters ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+            } ${showFilters ? 'block' : 'hidden lg:block'}`}
+          >
+            <div className="card-velvet lg:sticky lg:top-24 p-5 sm:p-6">
+              <div className="mb-1 flex items-center justify-between gap-3">
+                <h3 className="font-display text-lg font-semibold">Filters</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowFilters(false)}
+                  className="btn-ghost px-3 py-2 text-sm lg:hidden"
+                >
+                  Close
+                </button>
+              </div>
 
               <div className="mt-5">
                 <label className="text-sm font-medium text-gray-600">City</label>
@@ -326,25 +347,27 @@ export default function Venues() {
           </aside>
 
           {/* Results */}
-          <div className="flex-1">
-            <div className="mb-6 flex items-center justify-between">
+          <div className="min-w-0 flex-1">
+            <div className="mb-6 flex items-center justify-between gap-3">
               <button
                 onClick={() => setShowFilters(!showFilters)}
-                className="btn-ghost lg:hidden"
+                className="btn-ghost min-h-11 px-4 lg:hidden"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
               </button>
-              <div className="ml-auto flex gap-1 rounded-lg border border-velvet-gold/20 p-1">
+              <div className="ml-auto flex gap-1 rounded-xl border border-velvet-gold/20 p-1">
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`rounded-md p-2 ${viewMode === 'grid' ? 'bg-velvet-burgundy text-white' : ''}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg ${viewMode === 'grid' ? 'bg-velvet-burgundy text-white' : ''}`}
+                  aria-label="Grid view"
                 >
                   <Grid3X3 className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`rounded-md p-2 ${viewMode === 'list' ? 'bg-velvet-burgundy text-white' : ''}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg ${viewMode === 'list' ? 'bg-velvet-burgundy text-white' : ''}`}
+                  aria-label="List view"
                 >
                   <List className="h-4 w-4" />
                 </button>

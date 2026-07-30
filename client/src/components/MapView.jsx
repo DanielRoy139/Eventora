@@ -33,7 +33,8 @@ export default function MapView({ lat, lng, name, address }) {
         title={`Exact location — ${name || 'Venue'}`}
         src={mapSrc}
         width="100%"
-        height="380"
+        height="240"
+        className="h-56 w-full sm:h-[380px]"
         style={{ border: 0 }}
         allowFullScreen
         loading="lazy"

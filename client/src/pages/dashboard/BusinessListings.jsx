@@ -323,7 +323,7 @@ export default function BusinessListings() {
       {/* Area and venue type filters */}
       <div className="card-velvet p-4">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[220px] flex-1">
+          <div className="min-w-0 w-full flex-1 sm:min-w-[220px]">
             <label className="mb-1.5 block text-sm font-medium text-gray-700">Filter venues by Area</label>
             <select
               className="input-velvet"
@@ -341,7 +341,7 @@ export default function BusinessListings() {
               )}
             </select>
           </div>
-          <div className="min-w-[220px] flex-1">
+          <div className="min-w-0 w-full flex-1 sm:min-w-[220px]">
             <label className="mb-1.5 block text-sm font-medium text-gray-700">Filter venues by Type</label>
             <select
               className="input-velvet"
@@ -384,25 +384,25 @@ export default function BusinessListings() {
             <button
               type="button"
               onClick={() => setAreaFilter('all')}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                areaFilter === 'all'
-                  ? 'bg-velvet-burgundy text-white'
-                  : 'bg-velvet-cream text-gray-600 hover:bg-velvet-burgundy/10'
-              }`}
-            >
-              All ({venues.length})
-            </button>
-            {venueAreas.map((area) => (
-              <button
-                key={area}
-                type="button"
-                onClick={() => setAreaFilter(area)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                  areaFilter === area
+                className={`min-h-10 rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
+                  areaFilter === 'all'
                     ? 'bg-velvet-burgundy text-white'
                     : 'bg-velvet-cream text-gray-600 hover:bg-velvet-burgundy/10'
                 }`}
               >
+                All ({venues.length})
+              </button>
+              {venueAreas.map((area) => (
+                <button
+                  key={area}
+                  type="button"
+                  onClick={() => setAreaFilter(area)}
+                  className={`min-h-10 rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
+                    areaFilter === area
+                      ? 'bg-velvet-burgundy text-white'
+                      : 'bg-velvet-cream text-gray-600 hover:bg-velvet-burgundy/10'
+                  }`}
+                >
                 {area} ({areaCounts[area] || 0})
               </button>
             ))}
@@ -416,25 +416,25 @@ export default function BusinessListings() {
             <button
               type="button"
               onClick={() => setTypeFilter('all')}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                typeFilter === 'all'
-                  ? 'bg-velvet-burgundy text-white'
-                  : 'bg-velvet-cream text-gray-600 hover:bg-velvet-burgundy/10'
-              }`}
-            >
-              All ({venues.length})
-            </button>
-            {venueTypes.map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => setTypeFilter(type)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                  typeFilter === type
+                className={`min-h-10 rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
+                  typeFilter === 'all'
                     ? 'bg-velvet-burgundy text-white'
                     : 'bg-velvet-cream text-gray-600 hover:bg-velvet-burgundy/10'
                 }`}
               >
+                All ({venues.length})
+              </button>
+              {venueTypes.map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setTypeFilter(type)}
+                  className={`min-h-10 rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
+                    typeFilter === type
+                      ? 'bg-velvet-burgundy text-white'
+                      : 'bg-velvet-cream text-gray-600 hover:bg-velvet-burgundy/10'
+                  }`}
+                >
                 {type} ({typeCounts[type] || 0})
               </button>
             ))}

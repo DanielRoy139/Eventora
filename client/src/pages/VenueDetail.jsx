@@ -254,18 +254,18 @@ export default function VenueDetail() {
           <ArrowLeft className="h-4 w-4" /> Back to Venues
         </Link>
 
-        <div className="relative aspect-[21/9] overflow-hidden rounded-3xl">
+        <div className="relative min-h-[240px] overflow-hidden rounded-3xl aspect-[4/3] sm:min-h-0 sm:aspect-[21/9]">
           <img src={venue.image_url || venue.image} alt={venue.name} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-velvet-charcoal/70 to-transparent" />
-          <div className="absolute bottom-6 left-6 right-6">
+          <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
+              <div className="min-w-0">
                 {venue.verified && (
                   <span className="badge-verified mb-2"><BadgeCheck className="h-3.5 w-3.5" /> Verified</span>
                 )}
-                <h1 className="font-display text-3xl font-bold text-white md:text-5xl">{venue.name}</h1>
-                <div className="mt-2 flex items-center gap-4 text-white/80">
-                  <span className="flex items-center gap-1"><MapPin className="h-4 w-4" /> {venue.area}, {venue.city}</span>
+                <h1 className="font-display text-2xl font-bold text-white sm:text-3xl md:text-5xl">{venue.name}</h1>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/80 sm:text-base">
+                  <span className="flex min-w-0 items-center gap-1"><MapPin className="h-4 w-4 shrink-0" /> <span className="truncate">{venue.area}, {venue.city}</span></span>
                   <span className="flex items-center gap-1"><Star className="h-4 w-4 fill-velvet-gold text-velvet-gold" /> {venue.rating} ({venue.review_count || venue.reviewCount} reviews)</span>
                 </div>
               </div>
@@ -436,7 +436,7 @@ export default function VenueDetail() {
           </div>
 
           <div className="space-y-6">
-            <div className="card-velvet sticky top-24 p-6">
+            <div className="card-velvet p-5 sm:p-6 lg:sticky lg:top-24">
               <p className="text-sm text-gray-500">Starting from</p>
               <p className="font-display text-2xl font-bold text-velvet-burgundy">
                 {formatPriceRange(venue.price_min || venue.priceMin, venue.price_max || venue.priceMax)}
