@@ -123,6 +123,12 @@ export default function VenueDetail() {
     }
     setShowBookingForm(true)
     setBookingError('')
+    window.setTimeout(() => {
+      document.getElementById('venue-booking-form')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    }, 50)
   }
 
   const startChatWithBusiness = async () => {
@@ -432,7 +438,6 @@ export default function VenueDetail() {
               </div>
             </section>
             <FAQSection faqs={venue.faqs} />
-            <ReviewSection venueId={Number(id)} reviews={reviews} />
           </div>
 
           <div className="space-y-6">
@@ -459,7 +464,7 @@ export default function VenueDetail() {
               )}
               {!showBookingForm && !bookingSent && (
                 <>
-                  <button onClick={openBooking} className="btn-primary mt-4 w-full">
+                  <button onClick={openBooking} className="btn-primary mt-4 hidden w-full lg:flex">
                     <Send className="h-4 w-4" /> Send Booking Request
                   </button>
                   <button
@@ -477,7 +482,7 @@ export default function VenueDetail() {
                 <p className="mt-2 text-sm text-red-600">{bookingError}</p>
               )}
               {showBookingForm && !bookingSent && (
-                <form onSubmit={handleBooking} className="mt-4 space-y-3">
+                <form id="venue-booking-form" onSubmit={handleBooking} className="mt-4 space-y-3">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-gray-600">Event Date</label>
                     <input
@@ -597,7 +602,7 @@ export default function VenueDetail() {
                     />
                   </div>
                   {bookingError && <p className="text-sm text-red-600">{bookingError}</p>}
-                  <button type="submit" disabled={submitting} className="btn-primary w-full">
+                  <button type="submit" disabled={submitting} className="btn-primary hidden w-full lg:flex">
                     {submitting ? 'Submitting...' : 'Submit Request'}
                   </button>
                 </form>
@@ -633,7 +638,41 @@ export default function VenueDetail() {
             </div>
           </div>
         </div>
+
+        <div className="mt-8">
+          <ReviewSection venueId={Number(id)} reviews={reviews} />
+        </div>
       </div>
+
+      {!bookingSent && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-velvet-gold/25 bg-white/95 p-3 shadow-[0_-12px_35px_rgba(36,31,36,0.14)] backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-lg items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] uppercase tracking-wide text-gray-400">
+                {showBookingForm ? 'Ready to send' : 'Starting from'}
+              </p>
+              <p className="truncate font-display font-semibold text-velvet-burgundy">
+                {showBookingForm ? `${selectedAddonIds.length} add-ons selected` : formatPrice(venueBasePrice)}
+              </p>
+            </div>
+            {showBookingForm ? (
+              <button
+                type="submit"
+                form="venue-booking-form"
+                disabled={submitting}
+                className="btn-primary min-h-12 shrink-0 px-5"
+              >
+                <Send className="h-4 w-4" />
+                {submitting ? 'Sending...' : 'Submit Request'}
+              </button>
+            ) : (
+              <button type="button" onClick={openBooking} className="btn-primary min-h-12 shrink-0 px-5">
+                <Send className="h-4 w-4" /> Book Now
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
