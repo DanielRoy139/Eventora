@@ -109,9 +109,12 @@ CREATE TABLE IF NOT EXISTS decoration_themes (
 
 CREATE TABLE IF NOT EXISTS addon_services (
     id SERIAL PRIMARY KEY,
+    venue_id INTEGER REFERENCES venues(id) ON DELETE CASCADE,
     name VARCHAR(100) NOT NULL,
     category VARCHAR(50),
-    price DECIMAL(12, 2) NOT NULL
+    price DECIMAL(12, 2) NOT NULL CHECK (price >= 0),
+    active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS booking_requests (
@@ -125,6 +128,9 @@ CREATE TABLE IF NOT EXISTS booking_requests (
     catering_package_id INTEGER REFERENCES catering_packages(id),
     decoration_theme_id INTEGER REFERENCES decoration_themes(id),
     addon_ids INTEGER[] DEFAULT '{}',
+    addon_snapshot JSONB DEFAULT '[]',
+    venue_cost DECIMAL(12, 2),
+    addon_cost DECIMAL(12, 2) DEFAULT 0,
     estimated_cost DECIMAL(12, 2),
     notes TEXT,
     status VARCHAR(30) DEFAULT 'pending' CHECK (status IN (

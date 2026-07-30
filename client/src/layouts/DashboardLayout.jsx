@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react'
 import {
   LayoutDashboard, Heart, Calendar, Bell, User, Building2,
   BarChart3, Settings, Shield, Users, FileCheck, LogOut, Clock,
-  ChevronDown, MessageCircle,
+  ChevronDown, MessageCircle, Sparkles,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import NotificationBell from '../components/NotificationBell'
@@ -22,6 +22,7 @@ const menus = {
   business: [
     { to: '/business', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/business/listings', label: 'My Listings', icon: Building2 },
+    { to: '/business/add-ons', label: 'Add-on Services', icon: Sparkles },
     { to: '/business/availability', label: 'Availability', icon: Clock },
     { to: '/business/bookings', label: 'Booking Requests', icon: Calendar },
     { to: '/business/notifications', label: 'Notifications', icon: Bell },

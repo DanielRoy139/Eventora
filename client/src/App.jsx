@@ -18,6 +18,7 @@ import MyBookings from './pages/dashboard/MyBookings'
 import WishlistPage from './pages/dashboard/WishlistPage'
 import NotificationsPage from './pages/dashboard/NotificationsPage'
 import BusinessListings from './pages/dashboard/BusinessListings'
+import BusinessAddonServices from './pages/dashboard/BusinessAddonServices'
 import BusinessBookings from './pages/dashboard/BusinessBookings'
 import BusinessAvailability from './pages/dashboard/BusinessAvailability'
 import AdminVerification from './pages/dashboard/AdminVerification'
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="business" element={<DashboardLayout role="business" />}>
           <Route index element={<BusinessDashboard />} />
           <Route path="listings" element={<BusinessListings />} />
+          <Route path="add-ons" element={<BusinessAddonServices />} />
           <Route path="availability" element={<BusinessAvailability />} />
           <Route path="bookings" element={<BusinessBookings />} />
           <Route path="notifications" element={<NotificationsPage title="Business Notifications" subtitle="Booking requests and verification updates" />} />

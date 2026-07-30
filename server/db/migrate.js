@@ -12,6 +12,52 @@ export async function migrate() {
   // Safe upgrades for existing databases
   await pool.query(`ALTER TABLE venues ADD COLUMN IF NOT EXISTS address TEXT`)
   await pool.query(`ALTER TABLE catering_packages ADD COLUMN IF NOT EXISTS image_url TEXT`)
+  await pool.query(`ALTER TABLE addon_services ADD COLUMN IF NOT EXISTS venue_id INTEGER REFERENCES venues(id) ON DELETE CASCADE`)
+  await pool.query(`ALTER TABLE addon_services ADD COLUMN IF NOT EXISTS active BOOLEAN DEFAULT TRUE`)
+  await pool.query(`ALTER TABLE addon_services ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`)
+  await pool.query(`ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS addon_snapshot JSONB DEFAULT '[]'`)
+  await pool.query(`ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS venue_cost DECIMAL(12, 2)`)
+  await pool.query(`ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS addon_cost DECIMAL(12, 2) DEFAULT 0`)
+  await pool.query(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_addon_services_venue_name
+    ON addon_services(venue_id, name)
+    WHERE venue_id IS NOT NULL
+  `)
+  // Ensure newer catalog services exist as global templates
+  const newAddonTemplates = [
+    ['Cold Fireworks', 'decoration', 35000],
+    ['Flower Shower', 'decoration', 25000],
+    ['Custom Stage Design', 'decoration', 80000],
+    ['Live Streaming', 'media', 50000],
+  ]
+  for (const [name, category, price] of newAddonTemplates) {
+    await pool.query(
+      `INSERT INTO addon_services (name, category, price)
+       SELECT $1::varchar, $2::varchar, $3::numeric
+       WHERE NOT EXISTS (
+         SELECT 1 FROM addon_services WHERE venue_id IS NULL AND name = $1::varchar
+       )`,
+      [name, category, price]
+    )
+  }
+  // Turn the original global catalog into editable, independent defaults for
+  // every existing venue. Global rows remain only as templates for new venues.
+  await pool.query(`
+    INSERT INTO addon_services (venue_id, name, category, price, active)
+    SELECT v.id, template.name, template.category, template.price, true
+    FROM venues v
+    CROSS JOIN addon_services template
+    WHERE template.venue_id IS NULL
+    ON CONFLICT (venue_id, name) WHERE venue_id IS NOT NULL DO NOTHING
+  `)
+  // Keep amenities and paid add-ons separate: remove any facility that matches an add-on name
+  await pool.query(`
+    DELETE FROM venue_facilities vf
+    WHERE EXISTS (
+      SELECT 1 FROM addon_services a
+      WHERE LOWER(TRIM(a.name)) = LOWER(TRIM(vf.facility_name))
+    )
+  `)
   await pool.query(`
     UPDATE catering_packages
     SET image_url = CASE name

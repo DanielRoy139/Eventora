@@ -37,7 +37,7 @@ export const api = {
   getCatering: () => request('/catering'),
   compareCatering: (guests, venueId) => request(`/catering/compare?guests=${guests}&venueId=${venueId || ''}`),
   getDecoration: () => request('/decoration'),
-  getAddons: () => request('/packages/addons'),
+  getAddons: (venueId) => request(`/packages/addons?venueId=${encodeURIComponent(venueId)}`),
   estimatePackage: (body) => request('/packages/estimate', { method: 'POST', body: JSON.stringify(body) }),
 
   getWishlist: () => request('/wishlist'),
@@ -55,6 +55,13 @@ export const api = {
   updateVenue: (id, body) => request(`/business/venues/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteVenue: (id) => request(`/business/venues/${id}`, { method: 'DELETE' }),
   getVenueImages: (id) => request(`/business/venues/${id}/images`),
+  getBusinessVenueAddons: (id) => request(`/business/venues/${id}/addons`),
+  createBusinessVenueAddon: (id, body) =>
+    request(`/business/venues/${id}/addons`, { method: 'POST', body: JSON.stringify(body) }),
+  updateBusinessVenueAddon: (venueId, addonId, body) =>
+    request(`/business/venues/${venueId}/addons/${addonId}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteBusinessVenueAddon: (venueId, addonId) =>
+    request(`/business/venues/${venueId}/addons/${addonId}`, { method: 'DELETE' }),
   getBusinessVenueAvailability: (id, date) =>
     request(`/business/venues/${id}/availability${date ? `?date=${date}` : ''}`),
   setBusinessVenueAvailability: (id, body) =>

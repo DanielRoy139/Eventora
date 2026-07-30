@@ -20,7 +20,7 @@ router.post('/', authenticate, async (req, res) => {
       return res.status(403).json({ error: 'Only customers can send booking requests. Please login as customer.' })
     }
 
-    const { venueId, eventDate, timeSlot, guestCount, eventType, notes, cateringPackageId, decorationThemeId, addonIds, estimatedCost } = req.body
+    const { venueId, eventDate, timeSlot, guestCount, eventType, notes, cateringPackageId, decorationThemeId, addonIds } = req.body
 
     if (!venueId || !eventDate || !timeSlot || !guestCount) {
       return res.status(400).json({
@@ -40,7 +40,6 @@ router.post('/', authenticate, async (req, res) => {
       catering_package_id: cateringPackageId,
       decoration_theme_id: decorationThemeId,
       addon_ids: addonIds || [],
-      estimated_cost: estimatedCost,
     })
 
     console.log(`Booking created #${booking.id} by user ${req.user.id} for venue ${venueId}`)
@@ -49,7 +48,7 @@ router.post('/', authenticate, async (req, res) => {
     console.error('POST /bookings error:', err)
     const msg = err.message || 'Failed to create booking'
     const isValidation =
-      /capacity|guest count|required|select venue|time slot|already booked|blocked/i.test(msg)
+      /capacity|guest count|required|select venue|time slot|already booked|blocked|add-ons?/i.test(msg)
     res.status(isValidation ? 400 : 500).json({ error: msg })
   }
 })

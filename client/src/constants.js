@@ -14,8 +14,25 @@ export const timeSlots = [
   { id: 'night', label: 'Evening / Night', time: '6 PM – 12 AM' },
 ]
 
+// Amenity checklist only — paid extras (Photography, Sound System, etc.) live under Add-on Services
 export const facilities = [
-  'Air Conditioning', 'Parking', 'Generator Backup', 'Bridal Room',
-  'Groom Room', 'Prayer Area', 'Kids Area', 'Wheelchair Access',
-  'Wi-Fi', 'LED Screens', 'Sound System', 'Stage', 'CCTV', 'Security Staff',
+  'Air Conditioning',
+  'Parking',
+  'Wi-Fi',
+  'Stage',
+  'CCTV',
+  'Kids Area',
+  'Wheelchair Access',
+  'Prayer Area',
+  'Bridal Room',
+  'Groom Room',
+  'Reception Area',
+  'Clean Washrooms',
+  'Drinking Water Station',
+  'Backup Generator',
+  'Professional Lighting',
+  'Comfortable Seating & Tables',
+  'Table Covers & Chair Covers',
+  'Basic Sound System',
+  'Cleaning Services During the Event',
 ]

@@ -60,6 +60,7 @@ export default function BusinessListings() {
   const [error, setError] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [areaFilter, setAreaFilter] = useState('all')
+  const [typeFilter, setTypeFilter] = useState('all')
   const [customArea, setCustomArea] = useState('')
   const [loadError, setLoadError] = useState('')
 
@@ -87,16 +88,37 @@ export default function BusinessListings() {
     return [...new Set(venues.map((v) => v.area).filter(Boolean))].sort()
   }, [venues])
 
+  const venueTypes = useMemo(() => {
+    return [...new Set(venues.map((v) => v.venue_type).filter(Boolean))].sort()
+  }, [venues])
+
   const filteredVenues = useMemo(() => {
-    if (areaFilter === 'all') return venues
-    if (areaFilter === 'Unspecified') return venues.filter((v) => !v.area)
-    return venues.filter((v) => (v.area || '').toLowerCase() === areaFilter.toLowerCase())
-  }, [venues, areaFilter])
+    return venues.filter((v) => {
+      const matchesArea =
+        areaFilter === 'all'
+        || (areaFilter === 'Unspecified' && !v.area)
+        || (v.area || '').toLowerCase() === areaFilter.toLowerCase()
+      const matchesType =
+        typeFilter === 'all'
+        || (typeFilter === 'Unspecified' && !v.venue_type)
+        || (v.venue_type || '').toLowerCase() === typeFilter.toLowerCase()
+      return matchesArea && matchesType
+    })
+  }, [venues, areaFilter, typeFilter])
 
   const areaCounts = useMemo(() => {
     const counts = {}
     for (const v of venues) {
       const key = v.area || 'Unspecified'
+      counts[key] = (counts[key] || 0) + 1
+    }
+    return counts
+  }, [venues])
+
+  const typeCounts = useMemo(() => {
+    const counts = {}
+    for (const v of venues) {
+      const key = v.venue_type || 'Unspecified'
       counts[key] = (counts[key] || 0) + 1
     }
     return counts
@@ -187,6 +209,7 @@ export default function BusinessListings() {
       setGallery([])
       setCustomArea('')
       if (selectedArea) setAreaFilter(selectedArea)
+      if (form.venue_type) setTypeFilter(form.venue_type)
     } catch (err) {
       setError(err.message || 'Failed to save venue')
     } finally {
@@ -255,6 +278,9 @@ export default function BusinessListings() {
     setForm({
       ...emptyForm,
       area: areaFilter !== 'all' ? areaFilter : '',
+      venue_type: typeFilter !== 'all' && typeFilter !== 'Unspecified'
+        ? typeFilter
+        : emptyForm.venue_type,
     })
     setSelectedFacilities([])
     setCoordPaste('')
@@ -286,6 +312,7 @@ export default function BusinessListings() {
           <p className="text-sm text-gray-500">
             {filteredVenues.length} of {venues.length} venue{venues.length !== 1 ? 's' : ''}
             {areaFilter !== 'all' ? ` in ${areaFilter}` : ''}
+            {typeFilter !== 'all' ? ` · ${typeFilter}` : ''}
           </p>
         </div>
         <button onClick={resetForm} className="btn-primary text-sm">
@@ -293,7 +320,7 @@ export default function BusinessListings() {
         </button>
       </div>
 
-      {/* Area filter */}
+      {/* Area and venue type filters */}
       <div className="card-velvet p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[220px] flex-1">
@@ -314,13 +341,38 @@ export default function BusinessListings() {
               )}
             </select>
           </div>
+          <div className="min-w-[220px] flex-1">
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">Filter venues by Type</label>
+            <select
+              className="input-velvet"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+            >
+              <option value="all">All Venue Types ({venues.length})</option>
+              {venueTypes.map((type) => (
+                <option key={type} value={type}>
+                  {type} ({typeCounts[type] || 0})
+                </option>
+              ))}
+              {venues.some((v) => !v.venue_type) && (
+                <option value="Unspecified">Unspecified ({typeCounts.Unspecified || 0})</option>
+              )}
+            </select>
+          </div>
           <button type="button" onClick={openAddForm} className="btn-secondary text-sm">
             <Plus className="h-4 w-4" /> Add Venue
             {areaFilter !== 'all' && areaFilter !== 'Unspecified' ? ` in ${areaFilter}` : ''}
           </button>
-          {areaFilter !== 'all' && (
-            <button type="button" onClick={() => setAreaFilter('all')} className="btn-ghost text-sm">
-              Clear Filter
+          {(areaFilter !== 'all' || typeFilter !== 'all') && (
+            <button
+              type="button"
+              onClick={() => {
+                setAreaFilter('all')
+                setTypeFilter('all')
+              }}
+              className="btn-ghost text-sm"
+            >
+              Clear Filters
             </button>
           )}
         </div>
@@ -356,6 +408,38 @@ export default function BusinessListings() {
             ))}
           </div>
         </div>
+
+        {/* Quick chips from venue types that have listings */}
+        <div className="mt-4 border-t border-velvet-gold/15 pt-4">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-400">Your venue types</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setTypeFilter('all')}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                typeFilter === 'all'
+                  ? 'bg-velvet-burgundy text-white'
+                  : 'bg-velvet-cream text-gray-600 hover:bg-velvet-burgundy/10'
+              }`}
+            >
+              All ({venues.length})
+            </button>
+            {venueTypes.map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setTypeFilter(type)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  typeFilter === type
+                    ? 'bg-velvet-burgundy text-white'
+                    : 'bg-velvet-cream text-gray-600 hover:bg-velvet-burgundy/10'
+                }`}
+              >
+                {type} ({typeCounts[type] || 0})
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {loadError && (
@@ -368,6 +452,7 @@ export default function BusinessListings() {
           <h3 className="font-display text-base font-semibold text-velvet-charcoal">
             Existing Venues
             {areaFilter !== 'all' ? ` — ${areaFilter}` : ''}
+            {typeFilter !== 'all' ? ` · ${typeFilter}` : ''}
           </h3>
           <span className="text-sm text-gray-500">{filteredVenues.length} shown</span>
         </div>
@@ -635,9 +720,9 @@ export default function BusinessListings() {
       {filteredVenues.length === 0 ? (
         <div className="card-velvet p-10 text-center">
           <p className="text-gray-500">
-            {areaFilter === 'all'
+            {areaFilter === 'all' && typeFilter === 'all'
               ? 'No venues yet. Click Add Venue to create one.'
-              : `No venues in ${areaFilter}.`}
+              : 'No venues match the selected filters.'}
           </p>
           <button type="button" onClick={openAddForm} className="btn-primary mt-4 text-sm">
             <Plus className="h-4 w-4" /> Add Venue

@@ -17,7 +17,7 @@ const venues = [
       'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=1200&q=80',
     ],
-    facilities: ['Air Conditioning', 'Parking', 'Generator Backup', 'Bridal Room', 'Groom Room', 'Prayer Area'],
+    facilities: ['Air Conditioning', 'Parking', 'Bridal Room', 'Groom Room', 'Prayer Area'],
   },
   {
     name: 'Emerald Lawn & Events', venue_type: 'Event Lawn',
@@ -31,7 +31,7 @@ const venues = [
       'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1200&q=80',
     ],
-    facilities: ['Parking', 'Generator Backup', 'Kids Area', 'Stage', 'Sound System'],
+    facilities: ['Parking', 'Kids Area', 'Stage'],
   },
   {
     name: 'Grand Ballroom Karachi', venue_type: 'Ballroom',
@@ -45,7 +45,7 @@ const venues = [
       'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80',
     ],
-    facilities: ['Air Conditioning', 'Parking', 'Wi-Fi', 'LED Screens', 'Sound System', 'Stage'],
+    facilities: ['Air Conditioning', 'Parking', 'Wi-Fi', 'Stage'],
   },
   {
     name: 'Sunset Farmhouse', venue_type: 'Farmhouse',
@@ -59,7 +59,7 @@ const venues = [
       'https://images.unsplash.com/photo-1507504031003-b417219a0fdd?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80',
     ],
-    facilities: ['Parking', 'Generator Backup', 'Kids Area', 'Stage'],
+    facilities: ['Parking', 'Kids Area', 'Stage'],
   },
   {
     name: 'Pearl Banquet Complex', venue_type: 'Banquet Hall',
@@ -87,7 +87,7 @@ const venues = [
       'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1200&q=80',
     ],
-    facilities: ['Air Conditioning', 'Parking', 'Wi-Fi', 'LED Screens', 'Sound System'],
+    facilities: ['Air Conditioning', 'Parking', 'Wi-Fi'],
   },
 ]
 
@@ -248,18 +248,32 @@ export async function seed() {
       )
     }
 
-    const addonCount = await client.query('SELECT COUNT(*)::int AS c FROM addon_services')
-    if (addonCount.rows[0].c === 0) {
-      const addons = [
-        ['Photography', 'media', 75000], ['Videography', 'media', 120000], ['Drone Coverage', 'media', 45000],
-        ['DJ Services', 'entertainment', 35000], ['Live Music', 'entertainment', 80000], ['Sound System', 'equipment', 25000],
-        ['LED Screens', 'equipment', 40000], ['Bridal Room Decoration', 'decoration', 50000], ['Security Staff', 'services', 30000],
-        ['Valet Parking', 'services', 20000], ['Generator Backup', 'equipment', 15000],
-      ]
-      for (const a of addons) {
-        await client.query('INSERT INTO addon_services (name, category, price) VALUES ($1,$2,$3)', a)
-      }
+    const addons = [
+      ['Photography', 'media', 75000], ['Videography', 'media', 120000], ['Drone Coverage', 'media', 45000],
+      ['Live Streaming', 'media', 50000],
+      ['DJ Services', 'entertainment', 35000], ['Live Music', 'entertainment', 80000], ['Sound System', 'equipment', 25000],
+      ['LED Screens', 'equipment', 40000], ['Bridal Room Decoration', 'decoration', 50000],
+      ['Cold Fireworks', 'decoration', 35000], ['Flower Shower', 'decoration', 25000], ['Custom Stage Design', 'decoration', 80000],
+      ['Security Staff', 'services', 30000], ['Valet Parking', 'services', 20000], ['Generator Backup', 'equipment', 15000],
+    ]
+    for (const a of addons) {
+      await client.query(
+        `INSERT INTO addon_services (name, category, price)
+         SELECT $1::varchar, $2::varchar, $3::numeric
+         WHERE NOT EXISTS (
+           SELECT 1 FROM addon_services WHERE venue_id IS NULL AND name = $1::varchar
+         )`,
+        a
+      )
     }
+    await client.query(`
+      INSERT INTO addon_services (venue_id, name, category, price, active)
+      SELECT v.id, template.name, template.category, template.price, true
+      FROM venues v
+      CROSS JOIN addon_services template
+      WHERE template.venue_id IS NULL
+      ON CONFLICT (venue_id, name) WHERE venue_id IS NOT NULL DO NOTHING
+    `)
 
     if (userIds['customer@eventora.pk']) {
       const bookingCount = await client.query('SELECT COUNT(*)::int AS c FROM booking_requests')

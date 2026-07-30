@@ -51,6 +51,20 @@ function safeUser(row) {
   return user
 }
 
+/** Facilities are free amenities; exclude names that are sold as paid add-ons. */
+async function filterAmenityFacilities(facilityNames = []) {
+  const names = [...new Set((facilityNames || []).map((n) => String(n || '').trim()).filter(Boolean))]
+  if (!names.length) return []
+  const { rows } = await query(
+    `SELECT LOWER(TRIM(name)) AS name
+     FROM addon_services
+     WHERE LOWER(TRIM(name)) = ANY($1::text[])`,
+    [names.map((n) => n.toLowerCase())]
+  )
+  const blocked = new Set(rows.map((r) => r.name))
+  return names.filter((n) => !blocked.has(n.toLowerCase()))
+}
+
 export const db = {
   async getUserByEmail(email) {
     const { rows } = await query('SELECT * FROM users WHERE email = $1', [email])
@@ -264,10 +278,20 @@ export const db = {
     }
 
     if (data.facilities?.length) {
-      for (const f of data.facilities) {
+      const amenities = await filterAmenityFacilities(data.facilities)
+      for (const f of amenities) {
         await query('INSERT INTO venue_facilities (venue_id, facility_name) VALUES ($1,$2)', [venue.id, f])
       }
     }
+    // Give each new venue its own editable copy of the add-on templates.
+    await query(
+      `INSERT INTO addon_services (venue_id, name, category, price, active)
+       SELECT $1, name, category, price, true
+       FROM addon_services
+       WHERE venue_id IS NULL
+       ON CONFLICT (venue_id, name) WHERE venue_id IS NOT NULL DO NOTHING`,
+      [venue.id]
+    )
     return this.getVenueById(venue.id)
   },
 
@@ -315,7 +339,8 @@ export const db = {
 
     if (Array.isArray(data.facilities)) {
       await query('DELETE FROM venue_facilities WHERE venue_id=$1', [id])
-      for (const f of data.facilities.filter(Boolean)) {
+      const amenities = await filterAmenityFacilities(data.facilities)
+      for (const f of amenities) {
         await query('INSERT INTO venue_facilities (venue_id, facility_name) VALUES ($1,$2)', [id, f])
       }
     }
@@ -351,9 +376,55 @@ export const db = {
     return rows.map((r) => ({ ...r, price: Number(r.price) }))
   },
 
-  async getAddonServices() {
-    const { rows } = await query('SELECT * FROM addon_services ORDER BY id')
+  async getAddonServices(venueId, { includeInactive = false } = {}) {
+    if (!venueId) return []
+    const { rows } = await query(
+      `SELECT id, venue_id, name, category, price, active, created_at
+       FROM addon_services
+       WHERE venue_id = $1 ${includeInactive ? '' : 'AND active = true'}
+       ORDER BY category, name`,
+      [venueId]
+    )
     return rows.map((r) => ({ ...r, price: Number(r.price) }))
+  },
+
+  async createVenueAddon(venueId, data) {
+    const { rows } = await query(
+      `INSERT INTO addon_services (venue_id, name, category, price, active)
+       VALUES ($1,$2,$3,$4,$5)
+       RETURNING *`,
+      [venueId, data.name.trim(), data.category || 'services', Number(data.price), data.active !== false]
+    )
+    return { ...rows[0], price: Number(rows[0].price) }
+  },
+
+  async updateVenueAddon(id, venueId, data) {
+    const { rows } = await query(
+      `UPDATE addon_services
+       SET name = COALESCE($3, name),
+           category = COALESCE($4, category),
+           price = COALESCE($5, price),
+           active = COALESCE($6, active)
+       WHERE id = $1 AND venue_id = $2
+       RETURNING *`,
+      [
+        id,
+        venueId,
+        data.name?.trim() || null,
+        data.category || null,
+        data.price != null ? Number(data.price) : null,
+        typeof data.active === 'boolean' ? data.active : null,
+      ]
+    )
+    return rows[0] ? { ...rows[0], price: Number(rows[0].price) } : null
+  },
+
+  async deleteVenueAddon(id, venueId) {
+    const { rows } = await query(
+      'DELETE FROM addon_services WHERE id=$1 AND venue_id=$2 RETURNING id',
+      [id, venueId]
+    )
+    return rows[0] || null
   },
 
   async getReviews(venueId) {
@@ -483,10 +554,28 @@ export const db = {
       throw new Error('This time slot is already booked or blocked. Please choose another slot.')
     }
 
+    // Resolve prices on the server so customers cannot submit altered prices.
+    const availableAddons = await this.getAddonServices(venueId)
+    const selectedAddons = availableAddons.filter((addon) => addonIds.includes(addon.id))
+    if (selectedAddons.length !== new Set(addonIds).size) {
+      throw new Error('One or more selected add-ons are not available for this venue.')
+    }
+    const venueCost = Number(venue.price_min) || 0
+    const addonCost = selectedAddons.reduce((total, addon) => total + Number(addon.price), 0)
+    const estimatedCost = venueCost + addonCost
+    const addonSnapshot = selectedAddons.map(({ id, name, category, price }) => ({
+      id,
+      name,
+      category,
+      price: Number(price),
+    }))
+
     const { rows } = await query(
       `INSERT INTO booking_requests
-         (customer_id, venue_id, event_date, time_slot, guest_count, event_type, notes, catering_package_id, decoration_theme_id, addon_ids, estimated_cost, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::int[],$11,'pending')
+         (customer_id, venue_id, event_date, time_slot, guest_count, event_type, notes,
+          catering_package_id, decoration_theme_id, addon_ids, addon_snapshot,
+          venue_cost, addon_cost, estimated_cost, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::int[],$11::jsonb,$12,$13,$14,'pending')
        RETURNING *`,
       [
         customerId,
@@ -499,7 +588,10 @@ export const db = {
         data.catering_package_id || null,
         data.decoration_theme_id || null,
         addonIds,
-        data.estimated_cost || null,
+        JSON.stringify(addonSnapshot),
+        venueCost,
+        addonCost,
+        estimatedCost,
       ]
     )
 

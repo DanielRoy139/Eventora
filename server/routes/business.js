@@ -130,6 +130,68 @@ router.get('/venues/:id/images', authenticate, authorize('business'), async (req
   res.json({ images })
 })
 
+router.get('/venues/:id/addons', authenticate, authorize('business'), async (req, res) => {
+  const owned = await db.assertVenueOwnedByUser(req.params.id, req.user.id)
+  if (!owned) return res.status(404).json({ error: 'Venue not found or not owned by your business' })
+  const addons = await db.getAddonServices(req.params.id, { includeInactive: true })
+  res.json({ addons })
+})
+
+router.post('/venues/:id/addons', authenticate, authorize('business'), async (req, res) => {
+  try {
+    const owned = await db.assertVenueOwnedByUser(req.params.id, req.user.id)
+    if (!owned) return res.status(404).json({ error: 'Venue not found or not owned by your business' })
+    const name = String(req.body.name || '').trim()
+    const price = Number(req.body.price)
+    if (!name) return res.status(400).json({ error: 'Service name is required' })
+    if (!Number.isFinite(price) || price < 0) return res.status(400).json({ error: 'Enter a valid service price' })
+    const addon = await db.createVenueAddon(req.params.id, {
+      name,
+      category: req.body.category,
+      price,
+      active: req.body.active,
+    })
+    res.status(201).json({ addon })
+  } catch (err) {
+    const message = err.code === '23505'
+      ? 'This service already exists for the selected venue'
+      : err.message || 'Failed to add service'
+    res.status(err.code === '23505' ? 409 : 500).json({ error: message })
+  }
+})
+
+router.put('/venues/:venueId/addons/:addonId', authenticate, authorize('business'), async (req, res) => {
+  try {
+    const owned = await db.assertVenueOwnedByUser(req.params.venueId, req.user.id)
+    if (!owned) return res.status(404).json({ error: 'Venue not found or not owned by your business' })
+    const price = req.body.price != null ? Number(req.body.price) : undefined
+    if (price != null && (!Number.isFinite(price) || price < 0)) {
+      return res.status(400).json({ error: 'Enter a valid service price' })
+    }
+    const addon = await db.updateVenueAddon(req.params.addonId, req.params.venueId, {
+      name: req.body.name,
+      category: req.body.category,
+      price,
+      active: req.body.active,
+    })
+    if (!addon) return res.status(404).json({ error: 'Service not found for this venue' })
+    res.json({ addon })
+  } catch (err) {
+    const message = err.code === '23505'
+      ? 'This service already exists for the selected venue'
+      : err.message || 'Failed to update service'
+    res.status(err.code === '23505' ? 409 : 500).json({ error: message })
+  }
+})
+
+router.delete('/venues/:venueId/addons/:addonId', authenticate, authorize('business'), async (req, res) => {
+  const owned = await db.assertVenueOwnedByUser(req.params.venueId, req.user.id)
+  if (!owned) return res.status(404).json({ error: 'Venue not found or not owned by your business' })
+  const deleted = await db.deleteVenueAddon(req.params.addonId, req.params.venueId)
+  if (!deleted) return res.status(404).json({ error: 'Service not found for this venue' })
+  res.json({ success: true })
+})
+
 router.delete('/venues/:id', authenticate, authorize('business'), async (req, res) => {
   const deleted = await db.deleteVenue(req.params.id, req.user.id)
   if (!deleted) return res.status(404).json({ error: 'Venue not found or not owned by your business' })

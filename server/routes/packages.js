@@ -3,8 +3,12 @@ import { db } from '../db/queries.js'
 
 const router = Router()
 
-router.get('/addons', async (_req, res) => {
-  const addons = await db.getAddonServices()
+router.get('/addons', async (req, res) => {
+  const venueId = Number(req.query.venueId)
+  if (!Number.isInteger(venueId) || venueId <= 0) {
+    return res.status(400).json({ error: 'Select a venue to view its add-on services' })
+  }
+  const addons = await db.getAddonServices(venueId)
   res.json({ addons })
 })
 
@@ -13,11 +17,15 @@ router.post('/estimate', async (req, res) => {
   const venue = venueId ? await db.getVenueById(venueId) : null
   const cateringList = await db.getCateringPackages()
   const decorationList = await db.getDecorationThemes()
-  const addons = await db.getAddonServices()
+  const addons = venue ? await db.getAddonServices(venue.id) : []
 
   const catering = cateringList.find((c) => c.id === Number(cateringId))
   const decoration = decorationList.find((d) => d.id === Number(decorationId))
-  const selectedAddons = addons.filter((a) => addonIds.includes(a.id))
+  const requestedAddonIds = addonIds.map(Number).filter(Number.isInteger)
+  const selectedAddons = addons.filter((a) => requestedAddonIds.includes(a.id))
+  if (selectedAddons.length !== new Set(requestedAddonIds).size) {
+    return res.status(400).json({ error: 'One or more add-ons are not available for the selected venue' })
+  }
 
   const venueCost = venue ? Number(venue.price_min) : 0
   const cateringCost = catering ? catering.per_head_price * Number(guests) : 0

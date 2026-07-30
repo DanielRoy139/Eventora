@@ -2,9 +2,10 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import {
   Star, MapPin, Users, BadgeCheck, Heart, Check, Phone, Mail, ArrowLeft, Send, Play, MessageCircle,
+  Sparkles,
 } from 'lucide-react'
 import { timeSlots } from '../constants'
-import { formatPriceRange } from '../utils/format'
+import { formatPrice, formatPriceRange } from '../utils/format'
 import { api } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -24,6 +25,8 @@ export default function VenueDetail() {
   const [selectedSlot, setSelectedSlot] = useState('')
   const [selectedDate, setSelectedDate] = useState('')
   const [availability, setAvailability] = useState([])
+  const [addons, setAddons] = useState([])
+  const [selectedAddonIds, setSelectedAddonIds] = useState([])
   const [showBookingForm, setShowBookingForm] = useState(false)
   const [bookingSent, setBookingSent] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -36,6 +39,8 @@ export default function VenueDetail() {
   useEffect(() => {
     api.getVenue(id).then(setVenue).catch(() => {})
     api.getVenueReviews(id).then((d) => setReviews(d.reviews)).catch(() => {})
+    api.getAddons(id).then((d) => setAddons(d.addons || [])).catch(() => setAddons([]))
+    setSelectedAddonIds([])
   }, [id])
 
   useEffect(() => {
@@ -193,6 +198,7 @@ export default function VenueDetail() {
         timeSlot: selectedSlot,
         guestCount: guests,
         eventType: bookingForm.eventType,
+        addonIds: selectedAddonIds,
         notes: [
           bookingForm.notes,
           bookingForm.name && `Contact: ${bookingForm.name}`,
@@ -227,6 +233,19 @@ export default function VenueDetail() {
     if (!selectedDate) return false
     return slotStatus(slotId) === 'available'
   }
+
+  const toggleAddon = (addonId) => {
+    setSelectedAddonIds((current) =>
+      current.includes(addonId)
+        ? current.filter((id) => id !== addonId)
+        : [...current, addonId]
+    )
+  }
+
+  const selectedAddons = addons.filter((addon) => selectedAddonIds.includes(addon.id))
+  const venueBasePrice = Number(venue.price_min || venue.priceMin) || 0
+  const addonTotal = selectedAddons.reduce((total, addon) => total + Number(addon.price), 0)
+  const estimatedTotal = venueBasePrice + addonTotal
 
   return (
     <div className="px-4 py-8 lg:px-8">
@@ -303,6 +322,71 @@ export default function VenueDetail() {
             </section>
 
             <section className="card-velvet p-6">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-velvet-gold/15 text-velvet-burgundy">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-xl font-semibold">Add-on Services</h2>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Optional services priced by this venue owner. These are charged separately from the venue.
+                  </p>
+                </div>
+              </div>
+
+              {addons.length > 0 ? (
+                <>
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                    {addons.map((addon) => {
+                      const selected = selectedAddonIds.includes(addon.id)
+                      return (
+                        <button
+                          key={addon.id}
+                          type="button"
+                          onClick={() => toggleAddon(addon.id)}
+                          className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-left transition ${
+                            selected
+                              ? 'border-velvet-burgundy bg-velvet-burgundy/[0.06]'
+                              : 'border-velvet-gold/20 bg-white hover:border-velvet-burgundy/35'
+                          }`}
+                        >
+                          <span className="flex min-w-0 items-center gap-3">
+                            <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                              selected
+                                ? 'border-velvet-burgundy bg-velvet-burgundy text-white'
+                                : 'border-gray-300 bg-white'
+                            }`}>
+                              {selected && <Check className="h-3 w-3" />}
+                            </span>
+                            <span>
+                              <span className="block text-sm font-medium">{addon.name}</span>
+                              <span className="block text-xs capitalize text-gray-400">{addon.category || 'service'}</span>
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-sm font-semibold text-velvet-burgundy">
+                            +{formatPrice(addon.price)}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-velvet-cream p-4">
+                    <span className="text-sm text-gray-600">
+                      {selectedAddons.length} add-on{selectedAddons.length !== 1 ? 's' : ''} selected
+                    </span>
+                    <span className="font-semibold text-velvet-burgundy">
+                      Add-ons: {formatPrice(addonTotal)}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <p className="mt-5 rounded-xl bg-velvet-cream p-4 text-sm text-gray-500">
+                  This venue has not enabled any optional add-on services.
+                </p>
+              )}
+            </section>
+
+            <section className="card-velvet p-6">
               <h2 className="font-display text-xl font-semibold">Availability Calendar</h2>
               <p className="mt-1 text-sm text-gray-500">Choose date and slot here, then submit booking on the right.</p>
               <input type="date" className="input-velvet mt-4 max-w-xs" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} />
@@ -357,6 +441,22 @@ export default function VenueDetail() {
               <p className="font-display text-2xl font-bold text-velvet-burgundy">
                 {formatPriceRange(venue.price_min || venue.priceMin, venue.price_max || venue.priceMax)}
               </p>
+              {selectedAddons.length > 0 && (
+                <div className="mt-4 space-y-2 rounded-xl bg-velvet-cream p-4 text-sm">
+                  <div className="flex justify-between gap-3 text-gray-600">
+                    <span>Venue starting price</span>
+                    <span>{formatPrice(venueBasePrice)}</span>
+                  </div>
+                  <div className="flex justify-between gap-3 text-gray-600">
+                    <span>Add-ons ({selectedAddons.length})</span>
+                    <span>+{formatPrice(addonTotal)}</span>
+                  </div>
+                  <div className="flex justify-between gap-3 border-t border-velvet-gold/20 pt-2 font-semibold text-velvet-burgundy">
+                    <span>Estimated total</span>
+                    <span>{formatPrice(estimatedTotal)}</span>
+                  </div>
+                </div>
+              )}
               {!showBookingForm && !bookingSent && (
                 <>
                   <button onClick={openBooking} className="btn-primary mt-4 w-full">

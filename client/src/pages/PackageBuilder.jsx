@@ -18,15 +18,24 @@ export default function PackageBuilder() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    Promise.all([api.getVenues(), api.getCatering(), api.getDecoration(), api.getAddons()])
-      .then(([v, c, d, a]) => {
+    Promise.all([api.getVenues(), api.getCatering(), api.getDecoration()])
+      .then(([v, c, d]) => {
         setVenues(v.venues)
         setCatering(c.packages)
         setDecoration(d.themes)
-        setAddons(a.addons)
       })
       .catch(() => {})
   }, [])
+
+  useEffect(() => {
+    if (!sel.venueId) {
+      setAddons([])
+      return
+    }
+    api.getAddons(sel.venueId)
+      .then((data) => setAddons(data.addons || []))
+      .catch(() => setAddons([]))
+  }, [sel.venueId])
 
   const toggleAddon = (id) => {
     setSel((s) => ({
@@ -99,7 +108,10 @@ export default function PackageBuilder() {
                 description: 'Select the setting for your celebration.',
                 icon: MapPin,
                 value: sel.venueId,
-                onChange: (value) => setSel({ ...sel, venueId: value }),
+                onChange: (value) => {
+                  setSel({ ...sel, venueId: value, addonIds: [] })
+                  setResult(null)
+                },
                 placeholder: 'Choose a venue...',
                 options: venues.map((v) => ({ id: v.id, label: `${v.name} — ${formatPrice(v.price_min)}+` })),
                 selected: selectedVenue,
@@ -234,6 +246,20 @@ export default function PackageBuilder() {
                     </button>
                   )
                 })}
+                {addons.length === 0 && (
+                  <p className="col-span-full rounded-xl bg-velvet-cream/60 p-4 text-center text-sm text-gray-500">
+                    {sel.venueId
+                      ? 'This venue owner has not enabled any add-on services.'
+                      : 'Choose a venue first to see its available services and prices.'}
+                  </p>
+                )}
+                {addons.length === 0 && (
+                  <p className="col-span-full rounded-xl bg-velvet-cream/60 p-4 text-center text-sm text-gray-500">
+                    {sel.venueId
+                      ? 'This venue owner has not enabled any add-on services.'
+                      : 'Choose a venue first to see its available services and prices.'}
+                  </p>
+                )}
               </div>
             </section>
           </main>

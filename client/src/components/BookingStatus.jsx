@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { formatPrice } from '../utils/format'
 
 const STATUS_STYLES = {
   pending: 'bg-amber-100 text-amber-800 border-amber-200',
@@ -54,6 +55,18 @@ export function BookingCard({ booking, showVenueLink = true }) {
           {date} · {slot} · {booking.guest_count || '—'} guests
           {booking.event_type ? ` · ${booking.event_type}` : ''}
         </p>
+        {Number(booking.estimated_cost) > 0 && (
+          <p className="mt-1 text-xs font-medium text-velvet-burgundy">
+            Venue {formatPrice(booking.venue_cost || 0)}
+            {Number(booking.addon_cost) > 0 && ` + add-ons ${formatPrice(booking.addon_cost)}`}
+            {' = '}{formatPrice(booking.estimated_cost)} estimated
+          </p>
+        )}
+        {Array.isArray(booking.addon_snapshot) && booking.addon_snapshot.length > 0 && (
+          <p className="mt-1 text-xs text-gray-500">
+            Add-ons: {booking.addon_snapshot.map((addon) => addon.name).join(', ')}
+          </p>
+        )}
         {booking.notes && <p className="mt-1 text-xs text-gray-400 line-clamp-1">{booking.notes}</p>}
       </div>
       <BookingStatusBadge status={booking.status} />
