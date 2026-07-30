@@ -286,7 +286,11 @@ export default function ChatWidget() {
   if (authLoading) return null
 
   return (
-    <div className="pointer-events-none fixed bottom-5 right-5 z-[80] flex flex-col items-end gap-3">
+    <div
+      className={`pointer-events-none fixed right-4 z-[80] flex flex-col items-end gap-3 transition-[bottom] duration-300 sm:right-5 ${
+        venueId ? 'bottom-24 sm:bottom-5' : 'bottom-5'
+      }`}
+    >
       {open && !minimized && (
         <div
           ref={panelRef}
