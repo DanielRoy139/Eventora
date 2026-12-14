@@ -181,7 +181,7 @@ export default function DashboardLayout({ role }) {
   }, [mobileOpen])
 
   return (
-    <div className="flex min-h-screen overflow-x-hidden bg-velvet-cream">
+    <div className="flex min-h-screen bg-velvet-cream">
       <UnreadMessagesTracker onCountChange={onCountChange} />
       {mobileOpen && (
         <button
