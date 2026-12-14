@@ -16,7 +16,8 @@
     "db:setup": "npm run db:setup --prefix server",
     "db:check": "npm run db:check --prefix server",
     "db:fix-users": "npm run db:fix-users --prefix server",
-    "db:fix-bookings": "npm run db:fix-bookings --prefix server"
+    "db:fix-bookings": "npm run db:fix-bookings --prefix server",
+    "db:expand-venues": "npm run db:expand-venues --prefix server"
   },
   "engines": {
     "node": ">=18"

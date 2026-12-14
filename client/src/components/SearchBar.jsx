@@ -103,7 +103,7 @@ export default function SearchBar({ className = '', compact = false, areaOptions
             value={filters.area}
             onChange={(e) => setFilters({ ...filters, area: e.target.value })}
           >
-            <option value="">Area</option>
+            <option value="" disabled hidden>Area</option>
             {areas.map((area) => (
               <option key={area} value={area}>{area}</option>
             ))}
@@ -115,7 +115,7 @@ export default function SearchBar({ className = '', compact = false, areaOptions
             value={filters.venueType}
             onChange={(e) => setFilters({ ...filters, venueType: e.target.value })}
           >
-            <option value="">Venue Type</option>
+            <option value="" disabled hidden>Venue Type</option>
             {venueTypes.map((t) => (
               <option key={t} value={t}>{t}</option>
             ))}
@@ -127,7 +127,7 @@ export default function SearchBar({ className = '', compact = false, areaOptions
             value={filters.eventType}
             onChange={(e) => setFilters({ ...filters, eventType: e.target.value })}
           >
-            <option value="">Event Type</option>
+            <option value="" disabled hidden>Event Type</option>
             {eventTypes.map((t) => (
               <option key={t} value={t}>{t}</option>
             ))}

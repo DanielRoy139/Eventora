@@ -254,6 +254,7 @@ export default function Venues() {
                   value={filters.area}
                   onChange={(e) => setFilters({ ...filters, area: e.target.value })}
                 >
+                  <option disabled>Area</option>
                   <option value="">All Areas</option>
                   {areaOptions.map((area) => (
                     <option key={area} value={area}>{area}</option>
@@ -268,6 +269,7 @@ export default function Venues() {
                   value={filters.type}
                   onChange={(e) => setFilters({ ...filters, type: e.target.value })}
                 >
+                  <option disabled>Venue Type</option>
                   <option value="">All Types</option>
                   {venueTypes.map((t) => (
                     <option key={t} value={t}>{t}</option>
@@ -304,6 +306,7 @@ export default function Venues() {
                   value={filters.indoor}
                   onChange={(e) => setFilters({ ...filters, indoor: e.target.value })}
                 >
+                  <option disabled>Setting</option>
                   <option value="">Indoor & Outdoor</option>
                   <option value="indoor">Indoor Only</option>
                   <option value="outdoor">Outdoor Only</option>

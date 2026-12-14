@@ -13,7 +13,8 @@
     "db:check": "node db/check-venues.js",
     "db:fix-users": "node db/fix-demo-users.js",
     "db:fix-bookings": "node db/fix-bookings.js",
-    "db:refresh-images": "node db/refresh-venue-images.js"
+    "db:refresh-images": "node db/refresh-venue-images.js",
+    "db:expand-venues": "node db/expand-karachi-venues.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

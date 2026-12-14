@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import {
   Star, MapPin, Users, BadgeCheck, Heart, Check, Phone, Mail, ArrowLeft, Send, Play, MessageCircle,
@@ -17,6 +17,7 @@ import EventGallerySlider from '../components/EventGallerySlider'
 export default function VenueDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { user } = useAuth()
   const { toastWishlist, toastInfo, toastError, toastSuccess } = useToast()
   const [venue, setVenue] = useState(null)
@@ -42,6 +43,28 @@ export default function VenueDetail() {
     api.getAddons(id).then((d) => setAddons(d.addons || [])).catch(() => setAddons([]))
     setSelectedAddonIds([])
   }, [id])
+
+  useEffect(() => {
+    if (searchParams.get('book') !== '1' || !venue) return
+    if (!user) {
+      navigate('/login', { replace: true, state: { from: `/venues/${id}?book=1` } })
+      return
+    }
+    if (user.role !== 'customer') {
+      setBookingError('Please login with a customer account to book a venue.')
+      setSearchParams({}, { replace: true })
+      return
+    }
+    setShowBookingForm(true)
+    setBookingError('')
+    setSearchParams({}, { replace: true })
+    window.setTimeout(() => {
+      document.getElementById('venue-booking-form')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    }, 80)
+  }, [searchParams, venue, user, id, navigate, setSearchParams])
 
   useEffect(() => {
     if (!user || user.role !== 'customer') {
@@ -502,7 +525,7 @@ export default function VenueDetail() {
                       required
                       disabled={!selectedDate}
                     >
-                      <option value="">{selectedDate ? 'Select available slot' : 'Select date first'}</option>
+                      <option value="" disabled hidden>{selectedDate ? 'Select available slot' : 'Select date first'}</option>
                       {timeSlots.map((s) => {
                         const booked = selectedDate && slotStatus(s.id) !== 'available'
                         return (
@@ -586,6 +609,7 @@ export default function VenueDetail() {
                       value={bookingForm.eventType}
                       onChange={(e) => setBookingForm({ ...bookingForm, eventType: e.target.value })}
                     >
+                      <option disabled>Event Type</option>
                       {['Wedding', 'Mehndi', 'Barat', 'Walima', 'Birthday', 'Corporate', 'Engagement'].map((t) => (
                         <option key={t}>{t}</option>
                       ))}

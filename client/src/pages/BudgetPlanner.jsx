@@ -175,6 +175,7 @@ export default function BudgetPlanner() {
                     <PartyPopper className="h-4 w-4 text-velvet-burgundy" /> Event
                   </span>
                   <select className="input-velvet mt-2" value={eventType} onChange={(e) => setEventType(e.target.value)}>
+                    <option disabled>Event Type</option>
                     <option>Wedding</option>
                     <option>Walima</option>
                     <option>Mehndi</option>

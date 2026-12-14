@@ -375,6 +375,7 @@ export function BusinessSettings() {
                   value={biz.business_type}
                   onChange={(e) => setBiz({ ...biz, business_type: e.target.value })}
                 >
+                  <option disabled>Business Type</option>
                   <option value="venue">Venue / Hall</option>
                   <option value="caterer">Caterer</option>
                   <option value="decorator">Decorator</option>

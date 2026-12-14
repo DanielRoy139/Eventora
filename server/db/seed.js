@@ -1,102 +1,12 @@
 import bcrypt from 'bcryptjs'
 import pool, { query } from './pool.js'
 import { migrate } from './migrate.js'
+import { buildKarachiVenues, DEFAULT_FAQS } from './karachi-venues-data.js'
 
 const hash = (pw) => bcrypt.hashSync(pw, 10)
 
-const venues = [
-  {
-    name: 'Royal Garden Marriage Hall', venue_type: 'Marriage Hall',
-    description: 'An elegant marriage hall with crystal chandeliers and premium bridal suites.',
-    capacity: 800, price_min: 450000, price_max: 850000, indoor: true, catering_included: true, decoration_included: false,
-    city: 'Karachi', area: 'Gulshan-e-Iqbal', latitude: 24.9207, longitude: 67.0822,
-    image: 'https://images.unsplash.com/photo-1519167758481-83f29da8c2f0?auto=format&fit=crop&w=1200&q=80',
-    gallery: [
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1478144592103-25e218a50043?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=1200&q=80',
-    ],
-    facilities: ['Air Conditioning', 'Parking', 'Bridal Room', 'Groom Room', 'Prayer Area'],
-  },
-  {
-    name: 'Emerald Lawn & Events', venue_type: 'Event Lawn',
-    description: 'Sprawling outdoor lawn for grand weddings and mehndi events.',
-    capacity: 1200, price_min: 600000, price_max: 1200000, indoor: false, catering_included: false, decoration_included: false,
-    city: 'Karachi', area: 'Scheme 33', latitude: 24.95, longitude: 67.1,
-    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=80',
-    gallery: [
-      'https://images.unsplash.com/photo-1507504031003-b417219a0fdd?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1520854221256-54751f90000f?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1200&q=80',
-    ],
-    facilities: ['Parking', 'Kids Area', 'Stage'],
-  },
-  {
-    name: 'Grand Ballroom Karachi', venue_type: 'Ballroom',
-    description: 'Luxurious ballroom with panoramic city views.',
-    capacity: 500, price_min: 750000, price_max: 1500000, indoor: true, catering_included: true, decoration_included: true,
-    city: 'Karachi', area: 'Clifton', latitude: 24.8138, longitude: 67.029,
-    image: 'https://images.unsplash.com/photo-1478146896981-b80fe463b330?auto=format&fit=crop&w=1200&q=80',
-    gallery: [
-      'https://images.unsplash.com/photo-1519167758481-83f29da8c2f0?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80',
-    ],
-    facilities: ['Air Conditioning', 'Parking', 'Wi-Fi', 'Stage'],
-  },
-  {
-    name: 'Sunset Farmhouse', venue_type: 'Farmhouse',
-    description: 'Charming farmhouse surrounded by greenery.',
-    capacity: 400, price_min: 350000, price_max: 650000, indoor: false, catering_included: false, decoration_included: false,
-    city: 'Karachi', area: 'Super Highway', latitude: 24.98, longitude: 67.15,
-    image: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80',
-    gallery: [
-      'https://images.unsplash.com/photo-1520854221256-54751f90000f?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1507504031003-b417219a0fdd?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80',
-    ],
-    facilities: ['Parking', 'Kids Area', 'Stage'],
-  },
-  {
-    name: 'Pearl Banquet Complex', venue_type: 'Banquet Hall',
-    description: 'Modern banquet hall with flexible seating.',
-    capacity: 600, price_min: 400000, price_max: 750000, indoor: true, catering_included: true, decoration_included: false,
-    city: 'Karachi', area: 'North Nazimabad', latitude: 24.94, longitude: 67.04,
-    image: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1200&q=80',
-    gallery: [
-      'https://images.unsplash.com/photo-1478146896981-b80fe463b330?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1519167758481-83f29da8c2f0?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1478144592103-25e218a50043?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=1200&q=80',
-    ],
-    facilities: ['Air Conditioning', 'Parking', 'Bridal Room', 'Prayer Area', 'CCTV'],
-  },
-  {
-    name: 'Skyline Rooftop Venue', venue_type: 'Rooftop Venue',
-    description: 'Rooftop venue with skyline views.',
-    capacity: 300, price_min: 500000, price_max: 900000, indoor: false, catering_included: false, decoration_included: true,
-    city: 'Karachi', area: 'DHA Phase 6', latitude: 24.8, longitude: 67.05,
-    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80',
-    gallery: [
-      'https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1478144592103-25e218a50043?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1200&q=80',
-    ],
-    facilities: ['Air Conditioning', 'Parking', 'Wi-Fi'],
-  },
-]
-
-const faqs = [
-  { question: 'Is outside catering allowed?', answer: 'Outside catering is allowed with a nominal kitchen usage fee of Rs. 25,000.' },
-  { question: 'Is parking available?', answer: 'Yes, parking for up to 200 vehicles is available.' },
-  { question: 'What is the cancellation policy?', answer: '50% refund if cancelled 30 days before the event.' },
-  { question: 'Is advance payment required?', answer: 'Yes, 30% advance is required to confirm booking.' },
-]
+const venues = buildKarachiVenues()
+const faqs = DEFAULT_FAQS
 
 async function ensureDemoUsers(client) {
   const password_hash = hash('password123')
@@ -193,9 +103,9 @@ export async function seed() {
     for (const v of venues) {
       const { facilities, image, gallery = [], ...venue } = v
       const vr = await client.query(
-        `INSERT INTO venues (business_id, name, venue_type, description, capacity, price_min, price_max, indoor, catering_included, decoration_included, city, area, latitude, longitude)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
-        [bizVenue.rows[0].id, venue.name, venue.venue_type, venue.description, venue.capacity, venue.price_min, venue.price_max, venue.indoor, venue.catering_included, venue.decoration_included, venue.city, venue.area, venue.latitude, venue.longitude]
+        `INSERT INTO venues (business_id, name, venue_type, description, capacity, price_min, price_max, indoor, catering_included, decoration_included, city, area, address, latitude, longitude)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
+        [bizVenue.rows[0].id, venue.name, venue.venue_type, venue.description, venue.capacity, venue.price_min, venue.price_max, venue.indoor, venue.catering_included, venue.decoration_included, venue.city, venue.area, venue.address || '', venue.latitude, venue.longitude]
       )
       const venueId = vr.rows[0].id
       await client.query('INSERT INTO venue_images (venue_id, image_url, is_primary) VALUES ($1,$2,true)', [venueId, image])

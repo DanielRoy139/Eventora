@@ -157,6 +157,7 @@ export default function BusinessAvailability() {
                 value={venueId}
                 onChange={(e) => setVenueId(e.target.value)}
               >
+                <option disabled>Select Hall</option>
                 {venues.map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.name} {v.area ? `(${v.area})` : ''}

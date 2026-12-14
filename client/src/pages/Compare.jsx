@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Plus, X, Star, Scale, MapPin, Users, BadgeCheck,
-  UtensilsCrossed, Car, ArrowRight, Building2, Check, Minus,
+  UtensilsCrossed, Car, ArrowRight, Building2, Check, Minus, Send,
 } from 'lucide-react'
 import { api } from '../services/api'
 import { formatPriceRange } from '../utils/format'
@@ -237,6 +237,25 @@ export default function Compare() {
                     </div>
                   )
                 })}
+
+                {/* Book Now row */}
+                <div className="sticky left-0 z-10 flex items-center gap-2 border-b border-velvet-gold/10 bg-white/95 px-3 py-4 text-xs font-semibold text-gray-600 backdrop-blur-sm sm:px-4 sm:text-sm">
+                  <Send className="h-4 w-4 shrink-0 text-velvet-burgundy/70" />
+                  Book
+                </div>
+                {selected.map((v) => (
+                  <div
+                    key={`${v.id}-book`}
+                    className="border-b border-l border-velvet-gold/10 bg-white px-3 py-4 text-center sm:px-4"
+                  >
+                    <Link
+                      to={`/venues/${v.id}?book=1`}
+                      className="btn-primary inline-flex w-full max-w-[200px] justify-center px-3 py-2.5 text-sm"
+                    >
+                      <Send className="h-4 w-4" /> Book Now
+                    </Link>
+                  </div>
+                ))}
               </div>
             </div>
           </section>

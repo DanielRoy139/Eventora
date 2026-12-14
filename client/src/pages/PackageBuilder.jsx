@@ -164,7 +164,7 @@ export default function PackageBuilder() {
                         value={step.value}
                         onChange={(e) => step.onChange(e.target.value)}
                       >
-                        <option value="">{step.placeholder}</option>
+                        <option value="" disabled hidden>{step.placeholder}</option>
                         {step.options.map((option) => (
                           <option key={option.id} value={option.id}>{option.label}</option>
                         ))}

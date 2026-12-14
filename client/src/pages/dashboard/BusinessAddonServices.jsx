@@ -134,6 +134,7 @@ export default function BusinessAddonServices() {
                 resetForm()
               }}
             >
+              <option disabled>Select Venue</option>
               {venues.map((venue) => (
                 <option key={venue.id} value={venue.id}>{venue.name}</option>
               ))}
@@ -180,6 +181,7 @@ export default function BusinessAddonServices() {
                 value={form.category}
                 onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))}
               >
+                <option disabled>Category</option>
                 {categories.map((category) => (
                   <option key={category} value={category}>{category}</option>
                 ))}

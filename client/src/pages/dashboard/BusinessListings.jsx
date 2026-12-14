@@ -21,6 +21,7 @@ const KARACHI_AREAS = [
   'Nazimabad',
   'Tariq Road',
   'University Road',
+  'Baldia Town',
 ]
 
 const emptyForm = {
@@ -330,6 +331,7 @@ export default function BusinessListings() {
               value={areaFilter}
               onChange={(e) => setAreaFilter(e.target.value)}
             >
+              <option disabled>Area</option>
               <option value="all">All Areas ({venues.length})</option>
               {venueAreas.map((area) => (
                 <option key={area} value={area}>
@@ -348,6 +350,7 @@ export default function BusinessListings() {
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
             >
+              <option disabled>Venue Type</option>
               <option value="all">All Venue Types ({venues.length})</option>
               {venueTypes.map((type) => (
                 <option key={type} value={type}>
@@ -466,6 +469,7 @@ export default function BusinessListings() {
 
           <Field label="Venue Type">
             <select className="input-velvet" value={form.venue_type} onChange={set('venue_type')}>
+              <option disabled>Venue Type</option>
               {['Marriage Hall', 'Banquet Hall', 'Ballroom', 'Event Lawn', 'Farmhouse', 'Conference Hall', 'Rooftop Venue'].map((t) => (
                 <option key={t}>{t}</option>
               ))}
@@ -502,7 +506,7 @@ export default function BusinessListings() {
               }}
               required
             >
-              <option value="">Select area</option>
+              <option value="" disabled hidden>Select area</option>
               {areaOptions.map((area) => (
                 <option key={area} value={area}>{area}</option>
               ))}
