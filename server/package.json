@@ -14,7 +14,12 @@
     "db:fix-users": "node db/fix-demo-users.js",
     "db:fix-bookings": "node db/fix-bookings.js",
     "db:refresh-images": "node db/refresh-venue-images.js",
-    "db:expand-venues": "node db/expand-karachi-venues.js"
+    "db:expand-venues": "node db/expand-karachi-venues.js",
+    "db:expand-caterers": "node db/expand-caterers.js",
+    "db:replace-pdf-venues": "node db/replace-with-pdf-venues.js",
+    "db:import-pdf-venues": "node db/import-pdf-venues.js",
+    "db:sync-pdf-prices": "node db/sync-pdf-venue-prices.js",
+    "db:keep-pdf-venues": "node db/keep-only-pdf-venues.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

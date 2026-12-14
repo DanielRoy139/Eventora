@@ -1,8 +1,17 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { api } from '../../services/api'
+
+function isPublicSitePath(path) {
+  if (!path || typeof path !== 'string' || !path.startsWith('/')) return false
+  return !path.startsWith('/dashboard')
+    && !path.startsWith('/business')
+    && !path.startsWith('/admin')
+    && !path.startsWith('/login')
+    && !path.startsWith('/register')
+}
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -12,6 +21,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -21,8 +31,8 @@ export default function Login() {
     try {
       const data = await api.login(email, password)
       login(data.user, data.token)
-      const dest = data.user.role === 'business' ? '/business' : data.user.role === 'admin' ? '/admin' : '/dashboard'
-      navigate(dest)
+      const from = location.state?.from
+      navigate(isPublicSitePath(from) ? from : '/', { replace: true })
     } catch (err) {
       setError(err.message || 'Invalid email or password')
     } finally {

@@ -26,8 +26,7 @@ export default function Register() {
       return
     }
 
-    const dest = form.role === 'business' ? '/business' : '/dashboard'
-    navigate(dest)
+    navigate('/', { replace: true })
     setLoading(false)
   }
 

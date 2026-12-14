@@ -10,6 +10,7 @@ const KARACHI_AREAS = [
   'Clifton',
   'DHA',
   'DHA Phase 6',
+  'DHA Phase 8',
   'Bahadurabad',
   'Scheme 33',
   'Super Highway',
@@ -22,6 +23,11 @@ const KARACHI_AREAS = [
   'Tariq Road',
   'University Road',
   'Baldia Town',
+  'F.B. Area',
+  'Shahrah-e-Faisal',
+  'Kemari',
+  'Lalazar',
+  'Tipu Sultan Road',
 ]
 
 const emptyForm = {

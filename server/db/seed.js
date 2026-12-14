@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import pool, { query } from './pool.js'
 import { migrate } from './migrate.js'
 import { buildKarachiVenues, DEFAULT_FAQS } from './karachi-venues-data.js'
+import { CATERERS } from './caterers-data.js'
 
 const hash = (pw) => bcrypt.hashSync(pw, 10)
 
@@ -74,17 +75,7 @@ export async function seed() {
       bizVenueId = bizVenue.rows[0].id
     }
 
-    let bizCatererId, bizDecoratorId
-    const catererBiz = await client.query(`SELECT id FROM businesses WHERE business_type='caterer' LIMIT 1`)
-    if (catererBiz.rows.length) {
-      bizCatererId = catererBiz.rows[0].id
-    } else {
-      const r = await client.query(
-        `INSERT INTO businesses (user_id, business_name, business_type, description, city, area, verified) VALUES ($1,$2,'caterer',$3,'Karachi','Gulshan-e-Iqbal',true) RETURNING id`,
-        [userIds['business@eventora.pk'], 'Al-Madina Catering', 'Traditional catering']
-      )
-      bizCatererId = r.rows[0].id
-    }
+    let bizDecoratorId
     const decorBiz = await client.query(`SELECT id FROM businesses WHERE business_type='decorator' LIMIT 1`)
     if (decorBiz.rows.length) {
       bizDecoratorId = decorBiz.rows[0].id
@@ -97,8 +88,35 @@ export async function seed() {
     }
 
     const bizVenue = { rows: [{ id: bizVenueId }] }
-    const bizCaterer = { rows: [{ id: bizCatererId }] }
     const bizDecorator = { rows: [{ id: bizDecoratorId }] }
+
+    const catererIds = {}
+    for (const caterer of CATERERS) {
+      const existingCaterer = await client.query(
+        `SELECT id FROM businesses WHERE business_type='caterer' AND lower(business_name)=lower($1) LIMIT 1`,
+        [caterer.business_name]
+      )
+      if (existingCaterer.rows.length) {
+        catererIds[caterer.business_name] = existingCaterer.rows[0].id
+        continue
+      }
+      const r = await client.query(
+        `INSERT INTO businesses (
+           user_id, business_name, business_type, description, city, area,
+           verified, years_experience, completed_events
+         ) VALUES ($1,$2,'caterer',$3,$4,$5,true,$6,$7) RETURNING id`,
+        [
+          userIds['business@eventora.pk'],
+          caterer.business_name,
+          caterer.description,
+          caterer.city,
+          caterer.area,
+          caterer.years_experience || 5,
+          caterer.completed_events || 100,
+        ]
+      )
+      catererIds[caterer.business_name] = r.rows[0].id
+    }
 
     for (const v of venues) {
       const { facilities, image, gallery = [], ...venue } = v
@@ -132,17 +150,26 @@ export async function seed() {
       }
     }
 
-    const catering = [
-      ['Basic Package', 'Dinner', 1200, 100, JSON.stringify(['Biryani', 'Salad', 'Sweet Dish', 'Cold Drink']), 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=900&q=85', 4.5],
-      ['Premium BBQ Package', 'BBQ', 2200, 150, JSON.stringify(['BBQ', 'Biryani', 'Chinese', 'Dessert', 'Ice Cream']), 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=900&q=85', 4.8],
-      ['Deluxe Wedding Package', 'Dinner', 3500, 200, JSON.stringify(['BBQ', 'Karahi', 'Biryani', 'Chinese', 'Dessert Bar']), 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=900&q=85', 4.9],
-      ['Hi-Tea Package', 'Hi-Tea', 800, 50, JSON.stringify(['Sandwiches', 'Samosa', 'Pastries', 'Tea']), 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=900&q=85', 4.3],
-    ]
-    for (const c of catering) {
-      await client.query(
-        'INSERT INTO catering_packages (business_id, name, package_type, per_head_price, min_guests, dishes, image_url, rating) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
-        [bizCaterer.rows[0].id, ...c]
-      )
+    for (const caterer of CATERERS) {
+      const businessId = catererIds[caterer.business_name]
+      if (!businessId) continue
+      for (const pkg of caterer.packages) {
+        await client.query(
+          `INSERT INTO catering_packages (
+             business_id, name, package_type, per_head_price, min_guests, dishes, image_url, rating
+           ) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8)`,
+          [
+            businessId,
+            pkg.name,
+            pkg.package_type,
+            pkg.per_head_price,
+            pkg.min_guests,
+            JSON.stringify(pkg.dishes),
+            pkg.image_url,
+            pkg.rating,
+          ]
+        )
+      }
     }
 
     const decorations = [

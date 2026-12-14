@@ -17,7 +17,12 @@
     "db:check": "npm run db:check --prefix server",
     "db:fix-users": "npm run db:fix-users --prefix server",
     "db:fix-bookings": "npm run db:fix-bookings --prefix server",
-    "db:expand-venues": "npm run db:expand-venues --prefix server"
+    "db:expand-venues": "npm run db:expand-venues --prefix server",
+    "db:expand-caterers": "npm run db:expand-caterers --prefix server",
+    "db:replace-pdf-venues": "npm run db:replace-pdf-venues --prefix server",
+    "db:import-pdf-venues": "npm run db:import-pdf-venues --prefix server",
+    "db:sync-pdf-prices": "npm run db:sync-pdf-prices --prefix server",
+    "db:keep-pdf-venues": "npm run db:keep-pdf-venues --prefix server"
   },
   "engines": {
     "node": ">=18"
