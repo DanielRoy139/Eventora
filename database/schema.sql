@@ -192,6 +192,8 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS conversation_id INTEGER REFERENCES conversations(id) ON DELETE SET NULL;
+
 -- Dummy / real email outbox for FYP demos (viewable in admin & user inbox)
 CREATE TABLE IF NOT EXISTS email_outbox (
     id SERIAL PRIMARY KEY,

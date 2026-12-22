@@ -8,11 +8,21 @@ import DashboardStatusAlerts from '../../components/DashboardStatusAlerts'
 export default function BusinessDashboard() {
   const [venues, setVenues] = useState([])
   const [bookings, setBookings] = useState([])
+  const [business, setBusiness] = useState(null)
   const [loading, setLoading] = useState(true)
+  const isApproved = business?.verified === true || business?.verification_status === 'approved'
 
   useEffect(() => {
     Promise.all([
-      api.getBusinessDashboard().then((d) => setVenues(d.venues || [])).catch(() => setVenues([])),
+      api.getBusinessDashboard()
+        .then((d) => {
+          setVenues(d.venues || [])
+          setBusiness(d.business || null)
+        })
+        .catch(() => {
+          setVenues([])
+          setBusiness(null)
+        }),
       api.getBusinessBookings().then((d) => setBookings(d.bookings || [])).catch(() => setBookings([])),
     ]).finally(() => setLoading(false))
   }, [])
@@ -33,6 +43,12 @@ export default function BusinessDashboard() {
   return (
     <div className="space-y-8">
       <DashboardStatusAlerts role="business" />
+
+      {!loading && !isApproved && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          Your business is pending admin approval. Venue listing stays locked until an admin approves your account.
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (

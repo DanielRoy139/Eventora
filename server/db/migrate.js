@@ -105,6 +105,7 @@ export async function migrate() {
     )
   `)
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_chat_messages_conversation ON chat_messages(conversation_id)`)
+  await pool.query(`ALTER TABLE notifications ADD COLUMN IF NOT EXISTS conversation_id INTEGER REFERENCES conversations(id) ON DELETE SET NULL`)
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_conversations_customer ON conversations(customer_id)`)
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_conversations_business ON conversations(business_user_id)`)
   await pool.query(`

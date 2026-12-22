@@ -118,9 +118,7 @@ export default function AdminDashboard() {
               <h2 className="font-display text-lg font-semibold">Pending Verifications</h2>
               <p className="text-sm text-gray-500">Business owners waiting for approval</p>
             </div>
-            <Link to="/admin/verification" className="text-sm font-medium text-velvet-burgundy hover:underline">
-              View all
-            </Link>
+            <span className="text-xs text-gray-400">{pending.length} waiting</span>
           </div>
 
           <div className="mt-4 space-y-3">

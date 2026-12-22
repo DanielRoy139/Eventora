@@ -36,6 +36,11 @@ export default function Register() {
         <div className="text-center">
           <h1 className="font-display text-3xl font-bold">Create Account</h1>
           <p className="mt-2 text-gray-500">Join Eventora to plan or list your events</p>
+          {form.role === 'business' && (
+            <p className="mt-2 text-sm text-amber-700">
+              Business accounts need admin approval before venues can be listed.
+            </p>
+          )}
         </div>
 
         <form onSubmit={handleSubmit} className="card-velvet mt-8 p-8">

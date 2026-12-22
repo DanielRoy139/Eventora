@@ -70,11 +70,15 @@ export default function BusinessListings() {
   const [typeFilter, setTypeFilter] = useState('all')
   const [customArea, setCustomArea] = useState('')
   const [loadError, setLoadError] = useState('')
+  const [business, setBusiness] = useState(null)
+  const approvalKnown = business != null
+  const isApproved = business?.verified === true || business?.verification_status === 'approved'
 
   const load = () => {
     api.getBusinessDashboard()
       .then((d) => {
         setVenues(d.venues || [])
+        setBusiness(d.business || null)
         setLoadError('')
       })
       .catch(() => {
@@ -225,6 +229,10 @@ export default function BusinessListings() {
   }
 
   const startEdit = async (v) => {
+    if (!isApproved) {
+      setError('Your business is pending admin approval. You can edit venues after approval.')
+      return
+    }
     setEditingId(v.id)
     setForm({
       name: v.name || '',
@@ -259,6 +267,10 @@ export default function BusinessListings() {
   }
 
   const handleDelete = async (v) => {
+    if (!isApproved) {
+      setError('Your business is pending admin approval. You can edit venues after approval.')
+      return
+    }
     const ok = window.confirm(`Delete "${v.name}"? This cannot be undone.`)
     if (!ok) return
     setDeletingId(v.id)
@@ -280,6 +292,10 @@ export default function BusinessListings() {
   }
 
   const openAddForm = () => {
+    if (!isApproved) {
+      setError('Your business is pending admin approval. You can list venues after approval.')
+      return
+    }
     setShowForm(true)
     setEditingId(null)
     setForm({
@@ -322,10 +338,16 @@ export default function BusinessListings() {
             {typeFilter !== 'all' ? ` · ${typeFilter}` : ''}
           </p>
         </div>
-        <button onClick={resetForm} className="btn-primary text-sm">
+        <button onClick={resetForm} className="btn-primary text-sm" disabled={(!approvalKnown || !isApproved) && !showForm}>
           {showForm ? 'Cancel' : (<><Plus className="h-4 w-4" /> Add Venue</>)}
         </button>
       </div>
+
+      {approvalKnown && !isApproved && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          Your business is waiting for admin approval. You cannot list venues until the admin approves your account.
+        </div>
+      )}
 
       {/* Area and venue type filters */}
       <div className="card-velvet p-4">
@@ -368,7 +390,7 @@ export default function BusinessListings() {
               )}
             </select>
           </div>
-          <button type="button" onClick={openAddForm} className="btn-secondary text-sm">
+          <button type="button" onClick={openAddForm} className="btn-secondary text-sm" disabled={!approvalKnown || !isApproved}>
             <Plus className="h-4 w-4" /> Add Venue
             {areaFilter !== 'all' && areaFilter !== 'Unspecified' ? ` in ${areaFilter}` : ''}
           </button>
@@ -731,10 +753,12 @@ export default function BusinessListings() {
         <div className="card-velvet p-10 text-center">
           <p className="text-gray-500">
             {areaFilter === 'all' && typeFilter === 'all'
-              ? 'No venues yet. Click Add Venue to create one.'
+              ? (isApproved
+                ? 'No venues yet. Click Add Venue to create one.'
+                : 'No venues yet. Listings stay locked until an admin approves your business.')
               : 'No venues match the selected filters.'}
           </p>
-          <button type="button" onClick={openAddForm} className="btn-primary mt-4 text-sm">
+          <button type="button" onClick={openAddForm} className="btn-primary mt-4 text-sm" disabled={!approvalKnown || !isApproved}>
             <Plus className="h-4 w-4" /> Add Venue
           </button>
         </div>
@@ -777,12 +801,12 @@ export default function BusinessListings() {
                     {v.verified ? 'Verified' : 'Pending Verification'}
                   </span>
                   <div className="flex items-center gap-3">
-                    <button onClick={() => startEdit(v)} className="text-sm text-velvet-burgundy hover:underline">
+                    <button onClick={() => startEdit(v)} disabled={!isApproved} className="text-sm text-velvet-burgundy hover:underline disabled:cursor-not-allowed disabled:opacity-40">
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(v)}
-                      disabled={deletingId === v.id}
+                      disabled={!isApproved || deletingId === v.id}
                       className="inline-flex items-center gap-1 text-sm text-red-600 hover:underline disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

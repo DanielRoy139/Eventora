@@ -68,7 +68,7 @@ export default function AdminVerifiedBusinesses() {
             Approved hall owners with verified badge · {filtered.length} shown
           </p>
         </div>
-        <Link to="/admin/verification" className="btn-secondary text-sm">Pending Verification</Link>
+        <Link to="/admin" className="btn-secondary text-sm">Back to Overview</Link>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

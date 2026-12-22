@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Bell, Check, CheckCheck } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Bell, Check, CheckCheck, MessageCircle } from 'lucide-react'
 import { api } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
+import { useAuth } from '../../context/AuthContext'
+import { isMessageNotification, notificationHref } from '../../utils/notifications'
 
 function timeAgo(dateStr) {
   if (!dateStr) return ''
@@ -18,6 +21,8 @@ function timeAgo(dateStr) {
 
 export default function NotificationsPage({ title = 'Notifications', subtitle = 'Updates from Eventora' }) {
   const { toastSuccess, toastError } = useToast()
+  const { user } = useAuth()
+  const navigate = useNavigate()
   const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('all')
@@ -53,6 +58,12 @@ export default function NotificationsPage({ title = 'Notifications', subtitle = 
     }
   }
 
+  const openNotification = async (n) => {
+    if (!n.read) await markRead(n.id)
+    const href = notificationHref(n, user?.role)
+    if (href) navigate(href)
+  }
+
   const markAllRead = async () => {
     if (!unreadCount) return
     setMarkingAll(true)
@@ -73,7 +84,7 @@ export default function NotificationsPage({ title = 'Notifications', subtitle = 
         <div>
           <h2 className="font-display text-lg font-semibold">{title}</h2>
           <p className="text-sm text-gray-500">
-            {subtitle}
+            {subtitle} · all notifications are listed here
             {unreadCount > 0 ? ` · ${unreadCount} unread` : ' · All caught up'}
           </p>
         </div>
@@ -125,37 +136,59 @@ export default function NotificationsPage({ title = 'Notifications', subtitle = 
         )}
 
         <div className="divide-y divide-velvet-gold/15">
-          {filtered.map((n) => (
-            <div
-              key={n.id}
-              className={`flex gap-4 p-5 transition-colors ${n.read ? 'bg-white' : 'bg-velvet-burgundy/[0.03]'}`}
-            >
-              <span className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${n.read ? 'bg-gray-300' : 'bg-velvet-burgundy'}`} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className={`text-base ${n.read ? 'font-medium text-gray-700' : 'font-semibold text-velvet-charcoal'}`}>
-                    {n.title}
-                  </p>
-                  <span className="text-xs text-gray-400">{timeAgo(n.created_at)}</span>
+          {filtered.map((n) => {
+            const isMessage = isMessageNotification(n)
+            return (
+              <div
+                key={n.id}
+                role={isMessage ? 'button' : undefined}
+                tabIndex={isMessage ? 0 : undefined}
+                onClick={isMessage ? () => openNotification(n) : undefined}
+                onKeyDown={isMessage ? (e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    openNotification(n)
+                  }
+                } : undefined}
+                className={`flex gap-4 p-5 transition-colors ${n.read ? 'bg-white' : 'bg-velvet-burgundy/[0.03]'} ${isMessage ? 'cursor-pointer hover:bg-velvet-cream' : ''}`}
+              >
+                <span className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${n.read ? 'bg-gray-300' : 'bg-velvet-burgundy'}`} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className={`text-base ${n.read ? 'font-medium text-gray-700' : 'font-semibold text-velvet-charcoal'}`}>
+                      {n.title}
+                    </p>
+                    <span className="text-xs text-gray-400">{timeAgo(n.created_at)}</span>
+                  </div>
+                  <p className="mt-1 text-sm text-gray-600">{n.message}</p>
+                  {n.type && (
+                    <span className="mt-2 inline-block rounded-full bg-velvet-cream px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-gray-500">
+                      {n.type}
+                    </span>
+                  )}
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    {isMessage && (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-velvet-burgundy">
+                        <MessageCircle className="h-3.5 w-3.5" /> Open inbox
+                      </span>
+                    )}
+                    {!n.read && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          markRead(n.id)
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-velvet-burgundy hover:underline"
+                      >
+                        <Check className="h-3.5 w-3.5" /> Mark as read
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <p className="mt-1 text-sm text-gray-600">{n.message}</p>
-                {n.type && (
-                  <span className="mt-2 inline-block rounded-full bg-velvet-cream px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-gray-500">
-                    {n.type}
-                  </span>
-                )}
-                {!n.read && (
-                  <button
-                    type="button"
-                    onClick={() => markRead(n.id)}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-velvet-burgundy hover:underline"
-                  >
-                    <Check className="h-3.5 w-3.5" /> Mark as read
-                  </button>
-                )}
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </div>

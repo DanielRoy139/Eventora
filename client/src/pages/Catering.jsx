@@ -4,6 +4,7 @@ import { api } from '../services/api'
 import { Star, BadgeCheck, Users } from 'lucide-react'
 import { formatPrice } from '../utils/format'
 import SmoothCardSlider from '../components/SmoothCardSlider'
+import CustomCateringBuilder from '../components/CustomCateringBuilder'
 
 export default function Catering() {
   const [packages, setPackages] = useState([])
@@ -34,7 +35,7 @@ export default function Catering() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="section-title">Catering Services</h1>
-            <p className="mt-2 text-gray-500">Breakfast, Brunch, Lunch, Hi-Tea, Dinner & BBQ packages</p>
+            <p className="mt-2 text-gray-500">Choose a default package, or mix dishes from different packages and caterers</p>
           </div>
           <Link to="/catering/compare" className="btn-secondary text-sm">Compare Hall vs External Catering</Link>
         </div>
@@ -102,6 +103,8 @@ export default function Catering() {
             ))}
           </SmoothCardSlider>
         </div>
+
+        <CustomCateringBuilder packages={packages} selectedCaterer={selectedCaterer} />
       </div>
     </div>
   )

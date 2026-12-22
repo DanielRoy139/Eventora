@@ -217,7 +217,7 @@ export async function emailVenueAddedToAdmins({ adminEmails, businessName, venue
           <p>Review it from the Admin Panel if verification is required.</p>
         `,
         ctaLabel: 'Open Admin Panel',
-        ctaUrl: appUrl('/admin/verification'),
+        ctaUrl: appUrl('/admin'),
       })
     )
   )
@@ -253,8 +253,8 @@ export async function emailBusinessRegisteredToAdmins({ adminEmails, businessNam
             <li><strong>Email:</strong> ${escapeHtml(ownerEmail || '')}</li>
           </ul>
         `,
-        ctaLabel: 'Review Pending Businesses',
-        ctaUrl: appUrl('/admin/verification'),
+        ctaLabel: 'Open Admin Panel',
+        ctaUrl: appUrl('/admin'),
       })
     )
   )

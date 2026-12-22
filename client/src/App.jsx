@@ -22,7 +22,6 @@ import BusinessListings from './pages/dashboard/BusinessListings'
 import BusinessAddonServices from './pages/dashboard/BusinessAddonServices'
 import BusinessBookings from './pages/dashboard/BusinessBookings'
 import BusinessAvailability from './pages/dashboard/BusinessAvailability'
-import AdminVerification from './pages/dashboard/AdminVerification'
 import AdminVerifiedBusinesses from './pages/dashboard/AdminVerifiedBusinesses'
 import AdminUsers from './pages/dashboard/AdminUsers'
 import Catering from './pages/Catering'
@@ -82,7 +81,7 @@ export default function App() {
           <Route path="venues" element={<AdminVenues />} />
           <Route path="users" element={<Navigate to="/admin/users/customers" replace />} />
           <Route path="users/:roleKey" element={<AdminUsers />} />
-          <Route path="verification" element={<AdminVerification />} />
+          <Route path="verification" element={<Navigate to="/admin" replace />} />
           <Route path="verified-businesses" element={<AdminVerifiedBusinesses />} />
           <Route path="notifications" element={<NotificationsPage title="Admin Notifications" subtitle="Platform alerts and verification activity" />} />
           <Route path="messages" element={<MessagesPage title="Messages" subtitle="Chat with customers and business owners" />} />

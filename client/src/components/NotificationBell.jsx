@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Bell, Check } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Bell, Check, MessageCircle } from 'lucide-react'
 import { api } from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import { isMessageNotification, notificationHref } from '../utils/notifications'
 
 function timeAgo(dateStr) {
   if (!dateStr) return ''
@@ -18,13 +19,15 @@ function timeAgo(dateStr) {
 
 export default function NotificationBell() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(false)
   const panelRef = useRef(null)
 
-  const unread = notifications.filter((n) => !n.read).length
-  const preview = notifications.slice(0, 5)
+  const unreadItems = notifications.filter((n) => !n.read)
+  const unread = unreadItems.length
+  const preview = unreadItems.slice(0, 8)
 
   const load = () => {
     if (!user) return
@@ -37,6 +40,9 @@ export default function NotificationBell() {
 
   useEffect(() => {
     load()
+    if (!user) return undefined
+    const timer = setInterval(load, 20000)
+    return () => clearInterval(timer)
   }, [user])
 
   useEffect(() => {
@@ -62,6 +68,15 @@ export default function NotificationBell() {
       setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
     } catch {
       /* ignore */
+    }
+  }
+
+  const openNotification = async (n) => {
+    await markRead(n.id)
+    const href = notificationHref(n, user?.role)
+    if (href) {
+      setOpen(false)
+      navigate(href)
     }
   }
 
@@ -109,39 +124,42 @@ export default function NotificationBell() {
               <p className="px-4 py-6 text-center text-sm text-gray-400">Loading...</p>
             )}
             {!loading && preview.length === 0 && (
-              <p className="px-4 py-8 text-center text-sm text-gray-500">No notifications yet.</p>
+              <p className="px-4 py-8 text-center text-sm text-gray-500">No unread notifications.</p>
             )}
             {!loading &&
-              preview.map((n) => (
-                <button
-                  key={n.id}
-                  type="button"
-                  onClick={() => markRead(n.id)}
-                  className={`flex w-full gap-3 border-b border-velvet-gold/10 px-4 py-3 text-left transition-colors hover:bg-velvet-cream ${
-                    n.read ? 'opacity-75' : 'bg-velvet-burgundy/[0.03]'
-                  }`}
-                >
-                  <span
-                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                      n.read ? 'bg-gray-300' : 'bg-velvet-burgundy'
-                    }`}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className={`truncate text-sm ${n.read ? 'font-medium text-gray-600' : 'font-semibold text-velvet-charcoal'}`}>
-                        {n.title}
-                      </p>
-                      <span className="shrink-0 text-[10px] text-gray-400">{timeAgo(n.created_at)}</span>
-                    </div>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-gray-500">{n.message}</p>
-                    {!n.read && (
+              preview.map((n) => {
+                const isMessage = isMessageNotification(n)
+                return (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => openNotification(n)}
+                    className="flex w-full gap-3 border-b border-velvet-gold/10 bg-velvet-burgundy/[0.03] px-4 py-3 text-left transition-colors hover:bg-velvet-cream"
+                  >
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-velvet-burgundy" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="truncate text-sm font-semibold text-velvet-charcoal">
+                          {n.title}
+                        </p>
+                        <span className="shrink-0 text-[10px] text-gray-400">{timeAgo(n.created_at)}</span>
+                      </div>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-gray-500">{n.message}</p>
                       <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-velvet-burgundy">
-                        <Check className="h-3 w-3" /> Mark as read
+                        {isMessage ? (
+                          <>
+                            <MessageCircle className="h-3 w-3" /> Open inbox
+                          </>
+                        ) : (
+                          <>
+                            <Check className="h-3 w-3" /> Mark as read
+                          </>
+                        )}
                       </span>
-                    )}
-                  </div>
-                </button>
-              ))}
+                    </div>
+                  </button>
+                )
+              })}
           </div>
 
           <div className="border-t border-velvet-gold/15 bg-velvet-cream/60 p-2">

@@ -41,6 +41,7 @@ async function notifyChatParticipants(conversation, senderId, preview) {
         title: 'New message',
         message: preview.slice(0, 120),
         type: 'chat',
+        conversation_id: conversation.id,
       })
     )
   )
@@ -174,6 +175,14 @@ router.post('/start/support', authenticate, authorize('customer', 'business'), a
       })
       await notifyChatParticipants(conversation, req.user.id, initial).catch(() => {})
     }
+
+    db.notifyAdmins({
+      title: 'New Support Chat',
+      message: `${req.user.name || 'A user'} (${req.user.role}) started a support conversation.`,
+      type: 'chat',
+      exceptUserId: adminId,
+      conversation_id: conversation.id,
+    }).catch(() => {})
 
     const full = await db.getConversationById(conversation.id)
     res.status(201).json({

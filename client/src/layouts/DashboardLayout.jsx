@@ -42,14 +42,7 @@ const menus = {
         { to: '/admin/users/admins', label: 'Admins' },
       ],
     },
-    {
-      label: 'Verification',
-      icon: FileCheck,
-      children: [
-        { to: '/admin/verification', label: 'Pending' },
-        { to: '/admin/verified-businesses', label: 'Verified Businesses' },
-      ],
-    },
+    { to: '/admin/verified-businesses', label: 'Verified Businesses', icon: FileCheck },
     { to: '/admin/notifications', label: 'Notifications', icon: Bell },
     { to: '/admin/messages', label: 'Messages', icon: MessageCircle, badgeKey: 'messages' },
     { to: '/admin/reports', label: 'Reports', icon: BarChart3 },

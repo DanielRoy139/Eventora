@@ -102,7 +102,8 @@ export const db = {
 
   async createBusiness({ user_id, business_name, business_type = 'venue' }) {
     const { rows } = await query(
-      `INSERT INTO businesses (user_id, business_name, business_type, city) VALUES ($1,$2,$3,'Karachi') RETURNING *`,
+      `INSERT INTO businesses (user_id, business_name, business_type, city, verified, verification_status)
+       VALUES ($1,$2,$3,'Karachi', false, 'pending') RETURNING *`,
       [user_id, business_name, business_type]
     )
     return rows[0]
@@ -477,12 +478,36 @@ export const db = {
     return rows
   },
 
-  async addNotification({ user_id, title, message, type }) {
-    const { rows } = await query(
-      'INSERT INTO notifications (user_id, title, message, type) VALUES ($1,$2,$3,$4) RETURNING *',
-      [user_id, title, message, type || 'info']
+  async addNotification({ user_id, title, message, type, conversation_id }) {
+    try {
+      const { rows } = await query(
+        'INSERT INTO notifications (user_id, title, message, type, conversation_id) VALUES ($1,$2,$3,$4,$5) RETURNING *',
+        [user_id, title, message, type || 'info', conversation_id || null]
+      )
+      return rows[0]
+    } catch (err) {
+      if (!String(err.message || '').includes('conversation_id')) throw err
+      const { rows } = await query(
+        'INSERT INTO notifications (user_id, title, message, type) VALUES ($1,$2,$3,$4) RETURNING *',
+        [user_id, title, message, type || 'info']
+      )
+      return rows[0]
+    }
+  },
+
+  async notifyAdmins({ title, message, type, exceptUserId, conversation_id } = {}) {
+    const admins = await this.getUsersByRole('admin')
+    await Promise.all(
+      admins
+        .filter((admin) => !exceptUserId || Number(admin.id) !== Number(exceptUserId))
+        .map((admin) => this.addNotification({
+          user_id: admin.id,
+          title,
+          message,
+          type: type || 'info',
+          conversation_id: conversation_id || null,
+        }))
     )
-    return rows[0]
   },
 
   async markNotificationRead(id, userId) {
@@ -646,6 +671,12 @@ export const db = {
           timeSlot,
         }).catch(() => {})
       }
+
+      await this.notifyAdmins({
+        title: 'New Booking Request',
+        message: `${customer?.name || 'A customer'} requested ${venue.name} on ${eventDate} (${timeSlot}).`,
+        type: 'booking',
+      })
     } catch (notifErr) {
       console.error('Notification failed (booking still saved):', notifErr.message)
     }
@@ -683,6 +714,17 @@ export const db = {
         message,
         type: 'booking',
       })
+
+      try {
+        const venue = await this.getVenueById(booking.venue_id)
+        await this.notifyAdmins({
+          title: 'Booking Status Updated',
+          message: `${venue?.name || 'A venue'} booking #${booking.id} is now ${status.replace(/_/g, ' ')}.`,
+          type: 'booking',
+        })
+      } catch (adminNotifErr) {
+        console.error('Admin booking notification failed:', adminNotifErr.message)
+      }
 
       try {
         const details = await query(
@@ -843,7 +885,7 @@ export const db = {
         await this.addNotification({
           user_id: business.user_id,
           title: 'Business Request Accepted',
-          message: `Congratulations! Your business "${business.business_name}" has been approved by Eventora admin. You now have a Verified badge.`,
+          message: `Congratulations! Your business "${business.business_name}" has been approved. You can now list venues on Eventora.`,
           type: 'verification',
         })
       } else {

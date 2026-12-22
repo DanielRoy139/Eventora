@@ -21,27 +21,45 @@ router.post('/register', async (req, res) => {
     role,
   })
 
-  // Notify all admins about new business signup (in-app + email)
   if (role === 'business' && businessName) {
     await db.createBusiness({ user_id: user.id, business_name: businessName, business_type: 'venue' })
-    try {
+  }
+
+  try {
+    if (role === 'business' && businessName) {
+      await db.notifyAdmins({
+        title: 'New Business Registration',
+        message: `${businessName} registered and is waiting for verification. They cannot list venues until approved.`,
+        type: 'verification',
+      })
       const admins = await db.getUsersByRole('admin')
-      for (const admin of admins) {
-        await db.addNotification({
-          user_id: admin.id,
-          title: 'New Business Registration',
-          message: `${businessName} registered and is waiting for verification.`,
-          type: 'verification',
-        })
-      }
       emailBusinessRegisteredToAdmins({
         adminEmails: admins.map((a) => a.email).filter(Boolean),
         businessName,
         ownerName: name,
         ownerEmail: email,
       }).catch(() => {})
+    } else if (role === 'customer') {
+      await db.notifyAdmins({
+        title: 'New Customer Registration',
+        message: `${name} (${email}) created a customer account.`,
+        type: 'user',
+      })
+    }
+  } catch {
+    /* non-blocking */
+  }
+
+  if (role === 'business' && businessName) {
+    try {
+      await db.addNotification({
+        user_id: user.id,
+        title: 'Verification Pending',
+        message: 'Your business account is waiting for admin approval. You can list venues after approval.',
+        type: 'verification',
+      })
     } catch {
-      /* non-blocking */
+      /* ignore */
     }
   }
 

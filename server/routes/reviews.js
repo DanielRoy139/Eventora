@@ -16,6 +16,11 @@ router.post('/', authenticate, async (req, res) => {
     rating: Number(rating),
     comment: comment || '',
   })
+  db.notifyAdmins({
+    title: 'New Venue Review',
+    message: `${req.user.name || 'A customer'} left a ${rating}-star review on ${venue?.name || 'a venue'}.`,
+    type: 'review',
+  }).catch(() => {})
   res.status(201).json({ review })
 })
 

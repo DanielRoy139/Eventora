@@ -5,6 +5,22 @@ import { emailVenueAddedToAdmins, emailVenueAddedToBusiness } from '../services/
 
 const router = Router()
 
+async function requireVerifiedBusiness(req, res) {
+  const business = await db.getBusinessByUserId(req.user.id)
+  if (!business) {
+    res.status(404).json({ error: 'Business profile not found' })
+    return null
+  }
+  const approved = business.verified === true || business.verification_status === 'approved'
+  if (!approved) {
+    res.status(403).json({
+      error: 'Your business is pending admin approval. You cannot list or edit venues until approved.',
+    })
+    return null
+  }
+  return business
+}
+
 router.get('/my', authenticate, authorize('business'), async (req, res) => {
   const business = await db.getBusinessByUserId(req.user.id)
   const venues = await db.getVenuesByUserId(req.user.id)
@@ -13,8 +29,8 @@ router.get('/my', authenticate, authorize('business'), async (req, res) => {
 })
 
 router.post('/venues', authenticate, authorize('business'), async (req, res) => {
-  const business = await db.getBusinessByUserId(req.user.id)
-  if (!business) return res.status(404).json({ error: 'Business profile not found' })
+  const business = await requireVerifiedBusiness(req, res)
+  if (!business) return
 
   const venue = await db.createVenue({
     business_id: business.id,
@@ -68,6 +84,8 @@ router.post('/venues', authenticate, authorize('business'), async (req, res) => 
 })
 
 router.put('/venues/:id', authenticate, authorize('business'), async (req, res) => {
+  const business = await requireVerifiedBusiness(req, res)
+  if (!business) return
   const owned = await db.assertVenueOwnedByUser(req.params.id, req.user.id)
   if (!owned) return res.status(404).json({ error: 'Venue not found or not owned by your business' })
 
@@ -87,6 +105,15 @@ router.put('/venues/:id', authenticate, authorize('business'), async (req, res) 
     gallery_urls: req.body.gallery_urls,
     facilities: req.body.facilities,
   })
+  try {
+    await db.notifyAdmins({
+      title: 'Venue Updated',
+      message: `${business.business_name || 'A business'} updated venue "${venue?.name || req.body.name || req.params.id}".`,
+      type: 'venue',
+    })
+  } catch {
+    /* ignore */
+  }
   res.json({ venue })
 })
 
@@ -103,6 +130,8 @@ router.get('/venues/:id/availability', authenticate, authorize('business'), asyn
 
 router.put('/venues/:id/availability', authenticate, authorize('business'), async (req, res) => {
   try {
+    const business = await requireVerifiedBusiness(req, res)
+    if (!business) return
     const owned = await db.assertVenueOwnedByUser(req.params.id, req.user.id)
     if (!owned) return res.status(404).json({ error: 'Venue not found or not owned by your business' })
 
@@ -139,6 +168,8 @@ router.get('/venues/:id/addons', authenticate, authorize('business'), async (req
 
 router.post('/venues/:id/addons', authenticate, authorize('business'), async (req, res) => {
   try {
+    const business = await requireVerifiedBusiness(req, res)
+    if (!business) return
     const owned = await db.assertVenueOwnedByUser(req.params.id, req.user.id)
     if (!owned) return res.status(404).json({ error: 'Venue not found or not owned by your business' })
     const name = String(req.body.name || '').trim()
@@ -151,6 +182,11 @@ router.post('/venues/:id/addons', authenticate, authorize('business'), async (re
       price,
       active: req.body.active,
     })
+    db.notifyAdmins({
+      title: 'Venue Add-on Added',
+      message: `${business.business_name || 'A business'} added add-on "${addon.name}".`,
+      type: 'venue',
+    }).catch(() => {})
     res.status(201).json({ addon })
   } catch (err) {
     const message = err.code === '23505'
@@ -162,6 +198,8 @@ router.post('/venues/:id/addons', authenticate, authorize('business'), async (re
 
 router.put('/venues/:venueId/addons/:addonId', authenticate, authorize('business'), async (req, res) => {
   try {
+    const business = await requireVerifiedBusiness(req, res)
+    if (!business) return
     const owned = await db.assertVenueOwnedByUser(req.params.venueId, req.user.id)
     if (!owned) return res.status(404).json({ error: 'Venue not found or not owned by your business' })
     const price = req.body.price != null ? Number(req.body.price) : undefined
@@ -175,6 +213,11 @@ router.put('/venues/:venueId/addons/:addonId', authenticate, authorize('business
       active: req.body.active,
     })
     if (!addon) return res.status(404).json({ error: 'Service not found for this venue' })
+    db.notifyAdmins({
+      title: 'Venue Add-on Updated',
+      message: `${business.business_name || 'A business'} updated add-on "${addon.name}".`,
+      type: 'venue',
+    }).catch(() => {})
     res.json({ addon })
   } catch (err) {
     const message = err.code === '23505'
@@ -185,17 +228,31 @@ router.put('/venues/:venueId/addons/:addonId', authenticate, authorize('business
 })
 
 router.delete('/venues/:venueId/addons/:addonId', authenticate, authorize('business'), async (req, res) => {
+  const business = await requireVerifiedBusiness(req, res)
+  if (!business) return
   const owned = await db.assertVenueOwnedByUser(req.params.venueId, req.user.id)
   if (!owned) return res.status(404).json({ error: 'Venue not found or not owned by your business' })
   const deleted = await db.deleteVenueAddon(req.params.addonId, req.params.venueId)
   if (!deleted) return res.status(404).json({ error: 'Service not found for this venue' })
+  db.notifyAdmins({
+    title: 'Venue Add-on Removed',
+    message: `${business.business_name || 'A business'} removed an add-on service.`,
+    type: 'venue',
+  }).catch(() => {})
   res.json({ success: true })
 })
 
 router.delete('/venues/:id', authenticate, authorize('business'), async (req, res) => {
+  const business = await requireVerifiedBusiness(req, res)
+  if (!business) return
+  const owned = await db.getVenueById(req.params.id)
   const deleted = await db.deleteVenue(req.params.id, req.user.id)
   if (!deleted) return res.status(404).json({ error: 'Venue not found or not owned by your business' })
-
+  db.notifyAdmins({
+    title: 'Venue Deleted',
+    message: `${business.business_name || 'A business'} deleted venue "${owned?.name || req.params.id}".`,
+    type: 'venue',
+  }).catch(() => {})
   res.json({ success: true, message: 'Venue deleted successfully' })
 })
 
@@ -230,6 +287,11 @@ router.put('/profile', authenticate, authorize('business'), async (req, res) => 
       area: req.body.area,
     })
     if (!business) return res.status(404).json({ error: 'Business profile not found' })
+    db.notifyAdmins({
+      title: 'Business Profile Updated',
+      message: `${business.business_name || 'A business'} updated their profile.`,
+      type: 'business',
+    }).catch(() => {})
     res.json({ business, message: 'Business profile updated' })
   } catch (err) {
     res.status(500).json({ error: err.message || 'Failed to update business profile' })
