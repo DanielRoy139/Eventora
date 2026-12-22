@@ -20,11 +20,13 @@ import WishlistPage from './pages/dashboard/WishlistPage'
 import NotificationsPage from './pages/dashboard/NotificationsPage'
 import BusinessListings from './pages/dashboard/BusinessListings'
 import BusinessAddonServices from './pages/dashboard/BusinessAddonServices'
+import BusinessCatering from './pages/dashboard/BusinessCatering'
 import BusinessBookings from './pages/dashboard/BusinessBookings'
 import BusinessAvailability from './pages/dashboard/BusinessAvailability'
 import AdminVerifiedBusinesses from './pages/dashboard/AdminVerifiedBusinesses'
 import AdminPendingVerifications from './pages/dashboard/AdminPendingVerifications'
 import AdminBookings from './pages/dashboard/AdminBookings'
+import AdminDecoration from './pages/dashboard/AdminDecoration'
 import AdminUsers from './pages/dashboard/AdminUsers'
 import Catering from './pages/Catering'
 import Decoration from './pages/Decoration'
@@ -70,6 +72,7 @@ export default function App() {
           <Route index element={<BusinessDashboard />} />
           <Route path="listings" element={<BusinessListings />} />
           <Route path="add-ons" element={<BusinessAddonServices />} />
+          <Route path="catering" element={<BusinessCatering />} />
           <Route path="availability" element={<BusinessAvailability />} />
           <Route path="bookings" element={<BusinessBookings />} />
           <Route path="notifications" element={<NotificationsPage title="Business Notifications" subtitle="Booking requests and verification updates" />} />
@@ -81,6 +84,7 @@ export default function App() {
         <Route path="admin" element={<DashboardLayout role="admin" />}>
           <Route index element={<AdminDashboard />} />
           <Route path="venues" element={<AdminVenues />} />
+          <Route path="decoration" element={<AdminDecoration />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="users/:roleKey" element={<AdminUsers />} />
           <Route path="verification" element={<Navigate to="/admin/pending-verifications" replace />} />

@@ -75,6 +75,9 @@ router.post('/book', authenticate, async (req, res) => {
     if (packageId) {
       const pkg = await db.getCateringPackageById(packageId)
       if (!pkg) return res.status(404).json({ error: 'Catering package not found.' })
+      if (!(pkg.verified === true || pkg.verification_status === 'approved')) {
+        return res.status(403).json({ error: 'This caterer is not approved yet.' })
+      }
       groups.push({
         business_id: pkg.business_id,
         catering_package_id: pkg.id,
@@ -96,6 +99,9 @@ router.post('/book', authenticate, async (req, res) => {
         const dish = String(item.dish || '').trim()
         if (!pkg || !dish) {
           return res.status(400).json({ error: 'One or more custom dishes are invalid.' })
+        }
+        if (!(pkg.verified === true || pkg.verification_status === 'approved')) {
+          return res.status(403).json({ error: 'This caterer is not approved yet.' })
         }
         const allowed = dishList(pkg).some((d) => String(d).trim().toLowerCase() === dish.toLowerCase())
         if (!allowed) {

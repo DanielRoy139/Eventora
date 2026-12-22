@@ -22,6 +22,23 @@ const VENUE_SELECT = `
   LEFT JOIN venue_facilities vf ON vf.venue_id = v.id
 `
 
+function mapCateringPackage(row) {
+  if (!row) return null
+  let dishes = row.dishes
+  if (typeof dishes === 'string') {
+    try { dishes = JSON.parse(dishes) } catch { dishes = [] }
+  }
+  if (!Array.isArray(dishes)) dishes = []
+  return {
+    ...row,
+    per_head_price: Number(row.per_head_price),
+    perHead: Number(row.per_head_price),
+    min_guests: Number(row.min_guests) || 0,
+    minGuests: Number(row.min_guests) || 0,
+    dishes,
+  }
+}
+
 function mapVenue(row) {
   if (!row) return null
   return {
@@ -357,19 +374,20 @@ export const db = {
     return rows
   },
 
-  async getCateringPackages() {
+  async getCateringPackages({ includeUnverified = false } = {}) {
     const { rows } = await query(`
-      SELECT cp.*, b.business_name AS caterer, b.verified
+      SELECT cp.*, b.business_name AS caterer, b.verified, b.verification_status
       FROM catering_packages cp
       JOIN businesses b ON cp.business_id = b.id
+      ${includeUnverified ? '' : `WHERE b.verified = true OR b.verification_status = 'approved'`}
       ORDER BY cp.id
     `)
-    return rows.map((r) => ({ ...r, per_head_price: Number(r.per_head_price), perHead: Number(r.per_head_price), minGuests: r.min_guests, dishes: r.dishes || [] }))
+    return rows.map((r) => mapCateringPackage(r))
   },
 
   async getCateringPackageById(id) {
     const { rows } = await query(
-      `SELECT cp.*, b.business_name AS caterer, b.user_id AS owner_user_id, b.email AS business_email, b.verified
+      `SELECT cp.*, b.business_name AS caterer, b.user_id AS owner_user_id, b.email AS business_email, b.verified, b.verification_status
        FROM catering_packages cp
        JOIN businesses b ON cp.business_id = b.id
        WHERE cp.id = $1`,
@@ -377,13 +395,94 @@ export const db = {
     )
     const row = rows[0]
     if (!row) return null
-    const dishes = Array.isArray(row.dishes) ? row.dishes : []
-    return {
-      ...row,
-      per_head_price: Number(row.per_head_price),
-      min_guests: Number(row.min_guests) || 0,
-      dishes,
-    }
+    return mapCateringPackage(row)
+  },
+
+  async getCateringBusinessesByUserId(userId) {
+    const { rows } = await query(
+      `SELECT * FROM businesses
+       WHERE user_id = $1 AND business_type = 'caterer'
+       ORDER BY CASE WHEN verified = true OR verification_status = 'approved' THEN 0 ELSE 1 END, id`,
+      [userId]
+    )
+    return rows
+  },
+
+  async getCateringPackagesByUserId(userId) {
+    const { rows } = await query(
+      `SELECT cp.*, b.business_name AS caterer, b.verified, b.verification_status
+       FROM catering_packages cp
+       JOIN businesses b ON cp.business_id = b.id
+       WHERE b.user_id = $1 AND b.business_type = 'caterer'
+       ORDER BY cp.id DESC`,
+      [userId]
+    )
+    return rows.map((r) => mapCateringPackage(r))
+  },
+
+  async getOwnedCateringPackage(packageId, userId) {
+    const { rows } = await query(
+      `SELECT cp.*, b.business_name AS caterer, b.verified, b.verification_status, b.user_id
+       FROM catering_packages cp
+       JOIN businesses b ON cp.business_id = b.id
+       WHERE cp.id = $1 AND b.user_id = $2 AND b.business_type = 'caterer'`,
+      [packageId, userId]
+    )
+    return rows[0] ? mapCateringPackage(rows[0]) : null
+  },
+
+  async createCateringPackage(businessId, data) {
+    const { rows } = await query(
+      `INSERT INTO catering_packages (
+         business_id, name, package_type, per_head_price, min_guests, dishes, image_url
+       ) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7)
+       RETURNING *`,
+      [
+        businessId,
+        data.name,
+        data.package_type || 'Dinner',
+        data.per_head_price,
+        data.min_guests,
+        JSON.stringify(data.dishes || []),
+        data.image_url || null,
+      ]
+    )
+    return mapCateringPackage(rows[0])
+  },
+
+  async updateCateringPackage(packageId, data) {
+    const { rows } = await query(
+      `UPDATE catering_packages SET
+         name = COALESCE($2, name),
+         package_type = COALESCE($3, package_type),
+         per_head_price = COALESCE($4, per_head_price),
+         min_guests = COALESCE($5, min_guests),
+         dishes = COALESCE($6::jsonb, dishes),
+         image_url = COALESCE($7, image_url)
+       WHERE id = $1
+       RETURNING *`,
+      [
+        packageId,
+        data.name,
+        data.package_type,
+        data.per_head_price,
+        data.min_guests,
+        data.dishes ? JSON.stringify(data.dishes) : null,
+        data.image_url,
+      ]
+    )
+    return rows[0] ? mapCateringPackage(rows[0]) : null
+  },
+
+  async deleteCateringPackage(packageId, userId) {
+    const owned = await this.getOwnedCateringPackage(packageId, userId)
+    if (!owned) return false
+    await query(
+      `UPDATE booking_requests SET catering_package_id = NULL WHERE catering_package_id = $1`,
+      [packageId]
+    )
+    await query(`DELETE FROM catering_packages WHERE id = $1`, [packageId])
+    return true
   },
 
   async getDecorationThemes() {

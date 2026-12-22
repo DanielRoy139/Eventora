@@ -5,16 +5,50 @@ import { emailVenueAddedToAdmins, emailVenueAddedToBusiness } from '../services/
 
 const router = Router()
 
+function isApprovedBusiness(business) {
+  return business?.verified === true || business?.verification_status === 'approved'
+}
+
+function parseDishes(input) {
+  const list = Array.isArray(input)
+    ? input
+    : String(input || '').split(/\n|,/)
+  return [...new Set(list.map((item) => String(item || '').trim()).filter(Boolean))]
+}
+
 async function requireVerifiedBusiness(req, res) {
   const business = await db.getBusinessByUserId(req.user.id)
   if (!business) {
     res.status(404).json({ error: 'Business profile not found' })
     return null
   }
-  const approved = business.verified === true || business.verification_status === 'approved'
-  if (!approved) {
+  if (!isApprovedBusiness(business)) {
     res.status(403).json({
       error: 'Your business is pending admin approval. You cannot list or edit venues until approved.',
+    })
+    return null
+  }
+  return business
+}
+
+async function requireCatererBusiness(req, res, { requireApproved = true, businessId } = {}) {
+  const businesses = await db.getCateringBusinessesByUserId(req.user.id)
+  if (!businesses.length) {
+    res.status(403).json({
+      error: 'Set your business type to Caterer in Settings before managing catering packages.',
+    })
+    return null
+  }
+  const business = businessId
+    ? businesses.find((item) => Number(item.id) === Number(businessId))
+    : businesses[0]
+  if (!business) {
+    res.status(404).json({ error: 'Caterer profile not found for your account' })
+    return null
+  }
+  if (requireApproved && !isApprovedBusiness(business)) {
+    res.status(403).json({
+      error: 'Your business is pending admin approval. You cannot add catering packages until approved.',
     })
     return null
   }
@@ -254,6 +288,128 @@ router.delete('/venues/:id', authenticate, authorize('business'), async (req, re
     type: 'venue',
   }).catch(() => {})
   res.json({ success: true, message: 'Venue deleted successfully' })
+})
+
+router.get('/catering', authenticate, authorize('business'), async (req, res) => {
+  try {
+    const businesses = await db.getCateringBusinessesByUserId(req.user.id)
+    const packages = businesses.length ? await db.getCateringPackagesByUserId(req.user.id) : []
+    const approved = businesses.some(isApprovedBusiness)
+    res.json({
+      businesses,
+      packages,
+      canManage: businesses.length > 0 && approved,
+      reason: !businesses.length ? 'not_caterer' : approved ? null : 'pending',
+    })
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Failed to load catering packages' })
+  }
+})
+
+router.post('/catering', authenticate, authorize('business'), async (req, res) => {
+  try {
+    const business = await requireCatererBusiness(req, res, { businessId: req.body.business_id })
+    if (!business) return
+
+    const name = String(req.body.name || '').trim()
+    const perHead = Number(req.body.per_head_price)
+    const minGuests = Number(req.body.min_guests)
+    const dishes = parseDishes(req.body.dishes)
+    const imageUrl = String(req.body.image_url || req.body.image || '').trim()
+
+    if (!name) return res.status(400).json({ error: 'Package name is required' })
+    if (!Number.isFinite(perHead) || perHead <= 0) return res.status(400).json({ error: 'Enter a valid per-head price' })
+    if (!Number.isFinite(minGuests) || minGuests < 1) return res.status(400).json({ error: 'Enter a valid minimum guest count' })
+    if (!dishes.length) return res.status(400).json({ error: 'Add at least one dish' })
+    if (!imageUrl) return res.status(400).json({ error: 'Upload a package image' })
+
+    const pkg = await db.createCateringPackage(business.id, {
+      name,
+      package_type: String(req.body.package_type || 'Dinner').trim() || 'Dinner',
+      per_head_price: perHead,
+      min_guests: minGuests,
+      dishes,
+      image_url: imageUrl,
+    })
+
+    db.notifyAdmins({
+      title: 'Catering Package Added',
+      message: `${business.business_name || 'A caterer'} added package "${pkg.name}".`,
+      type: 'package',
+    }).catch(() => {})
+
+    res.status(201).json({ package: { ...pkg, caterer: business.business_name, verified: business.verified, verification_status: business.verification_status } })
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Failed to add catering package' })
+  }
+})
+
+router.put('/catering/:id', authenticate, authorize('business'), async (req, res) => {
+  try {
+    const owned = await db.getOwnedCateringPackage(req.params.id, req.user.id)
+    if (!owned) return res.status(404).json({ error: 'Catering package not found' })
+    const business = await requireCatererBusiness(req, res, { businessId: owned.business_id })
+    if (!business) return
+
+    const name = req.body.name != null ? String(req.body.name).trim() : undefined
+    const perHead = req.body.per_head_price != null ? Number(req.body.per_head_price) : undefined
+    const minGuests = req.body.min_guests != null ? Number(req.body.min_guests) : undefined
+    const dishes = req.body.dishes != null ? parseDishes(req.body.dishes) : undefined
+    const imageUrl = req.body.image_url != null || req.body.image != null
+      ? String(req.body.image_url || req.body.image || '').trim()
+      : undefined
+
+    if (name === '') return res.status(400).json({ error: 'Package name is required' })
+    if (perHead != null && (!Number.isFinite(perHead) || perHead <= 0)) {
+      return res.status(400).json({ error: 'Enter a valid per-head price' })
+    }
+    if (minGuests != null && (!Number.isFinite(minGuests) || minGuests < 1)) {
+      return res.status(400).json({ error: 'Enter a valid minimum guest count' })
+    }
+    if (dishes && !dishes.length) return res.status(400).json({ error: 'Add at least one dish' })
+    if (imageUrl === '') return res.status(400).json({ error: 'Upload a package image' })
+
+    const pkg = await db.updateCateringPackage(req.params.id, {
+      name,
+      package_type: req.body.package_type,
+      per_head_price: perHead,
+      min_guests: minGuests,
+      dishes,
+      image_url: imageUrl,
+    })
+
+    db.notifyAdmins({
+      title: 'Catering Package Updated',
+      message: `${business.business_name || 'A caterer'} updated package "${pkg?.name || owned.name}".`,
+      type: 'package',
+    }).catch(() => {})
+
+    res.json({ package: { ...pkg, caterer: business.business_name } })
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Failed to update catering package' })
+  }
+})
+
+router.delete('/catering/:id', authenticate, authorize('business'), async (req, res) => {
+  try {
+    const owned = await db.getOwnedCateringPackage(req.params.id, req.user.id)
+    if (!owned) return res.status(404).json({ error: 'Catering package not found' })
+    const business = await requireCatererBusiness(req, res, { businessId: owned.business_id })
+    if (!business) return
+
+    const deleted = await db.deleteCateringPackage(req.params.id, req.user.id)
+    if (!deleted) return res.status(404).json({ error: 'Catering package not found' })
+
+    db.notifyAdmins({
+      title: 'Catering Package Deleted',
+      message: `${business.business_name || 'A caterer'} deleted package "${owned.name}".`,
+      type: 'package',
+    }).catch(() => {})
+
+    res.json({ success: true })
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Failed to delete catering package' })
+  }
 })
 
 router.get('/bookings', authenticate, authorize('business'), async (req, res) => {

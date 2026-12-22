@@ -50,6 +50,11 @@ export const api = {
 
   addReview: (body) => request('/reviews', { method: 'POST', body: JSON.stringify(body) }),
 
+  getBusinessCatering: () => request('/business/catering'),
+  createBusinessCatering: (body) => request('/business/catering', { method: 'POST', body: JSON.stringify(body) }),
+  updateBusinessCatering: (id, body) => request(`/business/catering/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteBusinessCatering: (id) => request(`/business/catering/${id}`, { method: 'DELETE' }),
+
   getBusinessDashboard: () => request('/business/my'),
   updateBusinessProfile: (body) => request('/business/profile', { method: 'PUT', body: JSON.stringify(body) }),
   createVenue: (body) => request('/business/venues', { method: 'POST', body: JSON.stringify(body) }),

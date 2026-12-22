@@ -7,7 +7,9 @@ import { emailBusinessRegisteredToAdmins } from '../services/email.js'
 const router = Router()
 
 router.post('/register', async (req, res) => {
-  const { name, email, password, role = 'customer', businessName, phone } = req.body
+  const { name, email, password, role = 'customer', businessName, phone, businessType } = req.body
+  const allowedTypes = ['venue', 'caterer', 'decorator', 'photographer']
+  const business_type = allowedTypes.includes(businessType) ? businessType : 'venue'
   if (!name || !email || !password) {
     return res.status(400).json({ error: 'Name, email, and password are required' })
   }
@@ -22,7 +24,7 @@ router.post('/register', async (req, res) => {
   })
 
   if (role === 'business' && businessName) {
-    await db.createBusiness({ user_id: user.id, business_name: businessName, business_type: 'venue' })
+    await db.createBusiness({ user_id: user.id, business_name: businessName, business_type })
   }
 
   try {

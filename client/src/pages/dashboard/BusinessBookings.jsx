@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../services/api'
-import { BookingStatusBadge, bookingDisplayName, formatBookingDate } from '../../components/BookingStatus'
-import { formatPrice } from '../../utils/format'
+import { BookingDetails, BookingStatusBadge, bookingDisplayName } from '../../components/BookingStatus'
 
 export default function BusinessBookings() {
   const [bookings, setBookings] = useState([])
@@ -49,29 +48,7 @@ export default function BusinessBookings() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="font-medium">{bookingDisplayName(b)}</p>
-                <p className="text-sm text-gray-500">
-                  {b.booking_type === 'catering' ? 'Catering · ' : ''}
-                  Customer: {b.customer_name || '—'} · {formatBookingDate(b.event_date)} · {b.time_slot} · {b.guest_count} guests
-                </p>
-                {b.event_type && <p className="text-xs text-gray-400">Event: {b.event_type}</p>}
-                {Number(b.estimated_cost) > 0 && (
-                  <p className="mt-1 text-xs font-medium text-velvet-burgundy">
-                    {b.booking_type === 'catering' ? (
-                      <>Catering {formatPrice(b.estimated_cost)} estimated</>
-                    ) : (
-                      <>
-                        Venue {formatPrice(b.venue_cost || 0)}
-                        {Number(b.addon_cost) > 0 && ` + add-ons ${formatPrice(b.addon_cost)}`}
-                        {' = '}{formatPrice(b.estimated_cost)} estimated
-                      </>
-                    )}
-                  </p>
-                )}
-                {Array.isArray(b.addon_snapshot) && b.addon_snapshot.length > 0 && (
-                  <p className="mt-1 text-xs text-gray-500">
-                    Add-ons: {b.addon_snapshot.map((addon) => addon.name).join(', ')}
-                  </p>
-                )}
+                <BookingDetails booking={b} showCustomer />
                 <div className="mt-2"><BookingStatusBadge status={b.status} /></div>
               </div>
               <div className="flex flex-wrap gap-2">

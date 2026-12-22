@@ -38,6 +38,64 @@ export function formatBookingDate(value) {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
+export function formatTimeSlot(value) {
+  if (!value) return '—'
+  const slot = String(value).replace(/_/g, ' ')
+  return slot.charAt(0).toUpperCase() + slot.slice(1)
+}
+
+function DetailRow({ label, value }) {
+  if (value == null || value === '') return null
+  return (
+    <p className="text-sm text-gray-600">
+      <span className="font-medium text-velvet-charcoal">{label}:</span> {value}
+    </p>
+  )
+}
+
+export function BookingDetails({ booking, showCustomer = false, showBusiness = false }) {
+  const isCatering = booking?.booking_type === 'catering'
+  const snapshot = booking?.catering_snapshot && typeof booking.catering_snapshot === 'object'
+    ? booking.catering_snapshot
+    : {}
+  const addons = Array.isArray(booking?.addon_snapshot) ? booking.addon_snapshot : []
+  const dishes = Array.isArray(snapshot.dishes) ? snapshot.dishes : []
+
+  let costLabel = null
+  if (Number(booking?.estimated_cost) > 0) {
+    if (isCatering) {
+      costLabel = `${formatPrice(booking.estimated_cost)} estimated`
+    } else {
+      const parts = [`Venue ${formatPrice(booking.venue_cost || 0)}`]
+      if (Number(booking.addon_cost) > 0) parts.push(`add-ons ${formatPrice(booking.addon_cost)}`)
+      costLabel = `${parts.join(' + ')} = ${formatPrice(booking.estimated_cost)} estimated`
+    }
+  }
+
+  return (
+    <div className="mt-2 space-y-1">
+      <DetailRow label="Booking type" value={isCatering ? 'Catering' : 'Venue'} />
+      {showBusiness && <DetailRow label="Business" value={booking.business_name || booking.caterer_name} />}
+      {showCustomer && <DetailRow label="Customer" value={booking.customer_name || '—'} />}
+      <DetailRow label="Event date" value={formatBookingDate(booking.event_date)} />
+      <DetailRow label="Time slot" value={formatTimeSlot(booking.time_slot)} />
+      <DetailRow label="Guests" value={booking.guest_count || '—'} />
+      <DetailRow label="Event type" value={booking.event_type} />
+      {costLabel && <DetailRow label="Estimated cost" value={costLabel} />}
+      {isCatering && dishes.length > 0 && (
+        <DetailRow
+          label="Menu"
+          value={`${dishes.slice(0, 6).join(', ')}${dishes.length > 6 ? ` +${dishes.length - 6} more` : ''}`}
+        />
+      )}
+      {addons.length > 0 && (
+        <DetailRow label="Add-ons" value={addons.map((addon) => addon.name).join(', ')} />
+      )}
+      {booking.notes && <DetailRow label="Notes" value={booking.notes} />}
+    </div>
+  )
+}
+
 export function BookingStatusBadge({ status }) {
   const key = status || 'pending'
   return (
@@ -62,11 +120,6 @@ export function bookingDisplayName(booking) {
 export function BookingCard({ booking, showVenueLink = true }) {
   const isCatering = booking.booking_type === 'catering'
   const title = bookingDisplayName(booking)
-  const date = formatBookingDate(booking.event_date)
-  const slot = booking.time_slot?.replace(/_/g, ' ') || '—'
-  const snapshot = booking.catering_snapshot && typeof booking.catering_snapshot === 'object'
-    ? booking.catering_snapshot
-    : {}
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-velvet-cream p-4">
@@ -78,36 +131,7 @@ export function BookingCard({ booking, showVenueLink = true }) {
         ) : (
           <p className="font-medium">{title}</p>
         )}
-        <p className="mt-0.5 text-sm text-gray-500">
-          {isCatering ? 'Catering · ' : ''}
-          {date} · {slot} · {booking.guest_count || '—'} guests
-          {booking.event_type ? ` · ${booking.event_type}` : ''}
-        </p>
-        {Number(booking.estimated_cost) > 0 && (
-          <p className="mt-1 text-xs font-medium text-velvet-burgundy">
-            {isCatering ? (
-              <>Catering {formatPrice(booking.estimated_cost)} estimated</>
-            ) : (
-              <>
-                Venue {formatPrice(booking.venue_cost || 0)}
-                {Number(booking.addon_cost) > 0 && ` + add-ons ${formatPrice(booking.addon_cost)}`}
-                {' = '}{formatPrice(booking.estimated_cost)} estimated
-              </>
-            )}
-          </p>
-        )}
-        {isCatering && Array.isArray(snapshot.dishes) && snapshot.dishes.length > 0 && (
-          <p className="mt-1 text-xs text-gray-500">
-            Menu: {snapshot.dishes.slice(0, 6).join(', ')}
-            {snapshot.dishes.length > 6 ? ` +${snapshot.dishes.length - 6} more` : ''}
-          </p>
-        )}
-        {Array.isArray(booking.addon_snapshot) && booking.addon_snapshot.length > 0 && (
-          <p className="mt-1 text-xs text-gray-500">
-            Add-ons: {booking.addon_snapshot.map((addon) => addon.name).join(', ')}
-          </p>
-        )}
-        {booking.notes && <p className="mt-1 text-xs text-gray-400 line-clamp-1">{booking.notes}</p>}
+        <BookingDetails booking={booking} />
       </div>
       <BookingStatusBadge status={booking.status} />
     </div>

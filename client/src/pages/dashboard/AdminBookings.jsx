@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../services/api'
-import { BookingStatusBadge, bookingDisplayName, formatBookingDate } from '../../components/BookingStatus'
-import { formatPrice } from '../../utils/format'
+import { BookingDetails, BookingStatusBadge, bookingDisplayName } from '../../components/BookingStatus'
 
 const FILTERS = [
   { id: 'all', label: 'All bookings' },
@@ -98,15 +97,7 @@ export default function AdminBookings() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-medium text-velvet-charcoal">{bookingDisplayName(booking)}</p>
-                  <p className="text-sm text-gray-500">
-                    {booking.booking_type === 'catering' ? 'Catering · ' : ''}
-                    {booking.business_name ? `${booking.business_name} · ` : ''}
-                    Customer: {booking.customer_name || '—'} · {formatBookingDate(booking.event_date)} · {booking.time_slot || '—'}
-                    {booking.guest_count ? ` · ${booking.guest_count} guests` : ''}
-                  </p>
-                  {Number(booking.estimated_cost) > 0 && (
-                    <p className="mt-1 text-xs font-medium text-velvet-burgundy">{formatPrice(booking.estimated_cost)}</p>
-                  )}
+                  <BookingDetails booking={booking} showCustomer showBusiness />
                 </div>
                 <BookingStatusBadge status={booking.status} />
               </div>

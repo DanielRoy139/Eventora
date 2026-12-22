@@ -6,7 +6,7 @@ import { api } from '../../services/api'
 
 export default function Register() {
   const [form, setForm] = useState({
-    name: '', email: '', password: '', role: 'customer', businessName: '',
+    name: '', email: '', password: '', role: 'customer', businessName: '', businessType: 'venue',
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -38,7 +38,7 @@ export default function Register() {
           <p className="mt-2 text-gray-500">Join Eventora to plan or list your events</p>
           {form.role === 'business' && (
             <p className="mt-2 text-sm text-amber-700">
-              Business accounts need admin approval before venues can be listed.
+              Business accounts need admin approval before venues or catering can be listed.
             </p>
           )}
         </div>
@@ -88,6 +88,22 @@ export default function Register() {
                   onChange={(e) => setForm({ ...form, businessName: e.target.value })}
                   required
                 />
+              </div>
+            )}
+
+            {form.role === 'business' && (
+              <div>
+                <label className="text-sm font-medium text-gray-600">Business Type</label>
+                <select
+                  className="input-velvet mt-1"
+                  value={form.businessType}
+                  onChange={(e) => setForm({ ...form, businessType: e.target.value })}
+                >
+                  <option value="venue">Venue / Hall</option>
+                  <option value="caterer">Caterer</option>
+                  <option value="decorator">Decorator</option>
+                  <option value="photographer">Photographer</option>
+                </select>
               </div>
             )}
 

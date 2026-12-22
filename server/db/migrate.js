@@ -12,6 +12,7 @@ export async function migrate() {
   // Safe upgrades for existing databases
   await pool.query(`ALTER TABLE venues ADD COLUMN IF NOT EXISTS address TEXT`)
   await pool.query(`ALTER TABLE catering_packages ADD COLUMN IF NOT EXISTS image_url TEXT`)
+  await pool.query(`ALTER TABLE catering_packages ADD COLUMN IF NOT EXISTS package_type VARCHAR(50)`)
   await pool.query(`ALTER TABLE addon_services ADD COLUMN IF NOT EXISTS venue_id INTEGER REFERENCES venues(id) ON DELETE CASCADE`)
   await pool.query(`ALTER TABLE addon_services ADD COLUMN IF NOT EXISTS active BOOLEAN DEFAULT TRUE`)
   await pool.query(`ALTER TABLE addon_services ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`)

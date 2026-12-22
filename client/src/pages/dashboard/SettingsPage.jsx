@@ -381,6 +381,7 @@ export function BusinessSettings() {
                   <option value="decorator">Decorator</option>
                   <option value="photographer">Photographer</option>
                 </select>
+                <p className="mt-1 text-xs text-gray-500">Choose Caterer to add packages on My Catering after admin approval.</p>
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">City</label>

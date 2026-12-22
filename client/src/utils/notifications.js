@@ -18,6 +18,7 @@ function notificationText(notification) {
 function isBookingNotification(notification) {
   const type = String(notification.type || '').toLowerCase()
   const text = notificationText(notification)
+  if (type === 'package' || text.includes('catering package')) return false
   return type === 'booking' || text.includes('booking') || text.includes('catering')
 }
 
@@ -44,8 +45,10 @@ export function notificationHref(notification, role) {
     text.includes('review') ||
     text.includes('add-on')
   const userRelated = type === 'user' || text.includes('customer registration')
+  const packageRelated = type === 'package' || text.includes('catering package')
 
   if (role === 'business') {
+    if (packageRelated) return '/business/catering'
     if (booking) return '/business/bookings'
     if (verification) return '/business/settings'
     if (venueRelated) return '/business/listings'
@@ -56,6 +59,7 @@ export function notificationHref(notification, role) {
     if (booking) return '/admin'
     if (verification) return '/admin/pending-verifications'
     if (userRelated) return '/admin/users/customers'
+    if (packageRelated) return '/admin'
     if (venueRelated) return '/admin/venues'
     return '/admin'
   }
@@ -97,6 +101,9 @@ export function notificationActionLabel(notification, role) {
   const text = notificationText(notification || {})
   if (type === 'verification' || text.includes('verif') || text.includes('business registration')) {
     return role === 'admin' ? 'Open verification' : 'Open settings'
+  }
+  if (type === 'package' || text.includes('catering package')) {
+    return role === 'business' ? 'Open my catering' : 'Open overview'
   }
   if (type === 'venue' || text.includes('venue') || text.includes('review')) {
     return role === 'admin' ? 'Open venues' : 'Open listings'
