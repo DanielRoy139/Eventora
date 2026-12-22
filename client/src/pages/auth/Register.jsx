@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { User, Mail, Lock, Building2 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { api } from '../../services/api'
+import PasswordInput from '../../components/PasswordInput'
 
 export default function Register() {
   const [form, setForm] = useState({
@@ -120,9 +121,8 @@ export default function Register() {
 
             <div>
               <label className="text-sm font-medium text-gray-600">Password</label>
-              <input
-                type="password"
-                className="input-velvet mt-1"
+              <PasswordInput
+                className="mt-1"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 minLength={6}

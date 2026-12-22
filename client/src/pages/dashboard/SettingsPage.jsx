@@ -6,6 +6,7 @@ import {
 import { api } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import PasswordInput from '../../components/PasswordInput'
 
 function prefsKey(userId, role) {
   return `eventora_settings_${role}_${userId}`
@@ -143,9 +144,7 @@ function PasswordForm() {
     <form onSubmit={save} className="space-y-4">
       <div>
         <label className="mb-1.5 block text-sm font-medium text-gray-700">Current Password</label>
-        <input
-          type="password"
-          className="input-velvet"
+        <PasswordInput
           value={form.currentPassword}
           onChange={(e) => setForm({ ...form, currentPassword: e.target.value })}
           required
@@ -153,9 +152,7 @@ function PasswordForm() {
       </div>
       <div>
         <label className="mb-1.5 block text-sm font-medium text-gray-700">New Password</label>
-        <input
-          type="password"
-          className="input-velvet"
+        <PasswordInput
           value={form.newPassword}
           onChange={(e) => setForm({ ...form, newPassword: e.target.value })}
           required
@@ -164,9 +161,7 @@ function PasswordForm() {
       </div>
       <div>
         <label className="mb-1.5 block text-sm font-medium text-gray-700">Confirm New Password</label>
-        <input
-          type="password"
-          className="input-velvet"
+        <PasswordInput
           value={form.confirm}
           onChange={(e) => setForm({ ...form, confirm: e.target.value })}
           required
