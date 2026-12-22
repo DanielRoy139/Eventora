@@ -11,7 +11,7 @@ function perDishPrice(pkg) {
   return Math.max(50, Math.round(Number(pkg.per_head_price || pkg.perHead || 0) / count))
 }
 
-export default function CustomCateringBuilder({ packages = [], selectedCaterer = '' }) {
+export default function CustomCateringBuilder({ packages = [], selectedCaterer = '', onBook }) {
   const [mixCaterers, setMixCaterers] = useState(false)
   const [selected, setSelected] = useState({})
   const [guests, setGuests] = useState(100)
@@ -179,7 +179,7 @@ export default function CustomCateringBuilder({ packages = [], selectedCaterer =
             <h3 className="font-display text-lg font-semibold">Your custom menu</h3>
           </div>
           <p className="mt-1 text-xs text-gray-500">
-            {items.length} item{items.length === 1 ? '' : 's'}
+            {items.length} {items.length === 1 ? 'item' : 'items'}
             {catererCount > 1 ? ` · ${catererCount} caterers` : ''}
           </p>
 
@@ -239,8 +239,16 @@ export default function CustomCateringBuilder({ packages = [], selectedCaterer =
           <button
             type="button"
             disabled={items.length === 0}
+            onClick={() => onBook?.({ items, guests: guestCount, perHead, minGuests })}
+            className="btn-primary mt-4 w-full text-sm disabled:opacity-40"
+          >
+            Book custom menu
+          </button>
+          <button
+            type="button"
+            disabled={items.length === 0}
             onClick={() => setSelected({})}
-            className="btn-ghost mt-4 w-full text-sm disabled:opacity-40"
+            className="btn-ghost mt-2 w-full text-sm disabled:opacity-40"
           >
             Clear custom menu
           </button>

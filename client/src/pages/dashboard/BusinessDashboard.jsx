@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Building2, Calendar, Clock, MapPin, Star, TrendingUp } from 'lucide-react'
 import { api } from '../../services/api'
-import { BookingStatusBadge } from '../../components/BookingStatus'
+import { BookingStatusBadge, bookingDisplayName, formatBookingDate } from '../../components/BookingStatus'
 import DashboardStatusAlerts from '../../components/DashboardStatusAlerts'
 
 export default function BusinessDashboard() {
@@ -106,9 +106,9 @@ export default function BusinessDashboard() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium">{r.customer_name || '—'}</p>
-                        <p className="mt-1 truncate text-sm text-gray-500">{r.venue_name || `Venue #${r.venue_id}`}</p>
+                        <p className="mt-1 truncate text-sm text-gray-500">{bookingDisplayName(r)}</p>
                         <p className="mt-1 text-xs text-gray-400">
-                          {String(r.event_date).slice(0, 10)} · {r.guest_count} guests
+                          {formatBookingDate(r.event_date)} · {r.guest_count} guests
                         </p>
                       </div>
                       <BookingStatusBadge status={r.status} />
@@ -121,7 +121,7 @@ export default function BusinessDashboard() {
                   <thead>
                     <tr className="border-b border-velvet-gold/20 text-left text-gray-500">
                       <th className="pb-3 pr-4">Customer</th>
-                      <th className="pb-3 pr-4">Venue</th>
+                      <th className="pb-3 pr-4">Request</th>
                       <th className="pb-3 pr-4">Date</th>
                       <th className="pb-3 pr-4">Guests</th>
                       <th className="pb-3">Status</th>
@@ -131,8 +131,8 @@ export default function BusinessDashboard() {
                     {recent.map((r) => (
                       <tr key={r.id} className="border-b border-velvet-gold/10">
                         <td className="py-3 pr-4 font-medium">{r.customer_name || '—'}</td>
-                        <td className="py-3 pr-4">{r.venue_name || `Venue #${r.venue_id}`}</td>
-                        <td className="py-3 pr-4">{String(r.event_date).slice(0, 10)}</td>
+                        <td className="py-3 pr-4">{bookingDisplayName(r)}</td>
+                        <td className="py-3 pr-4">{formatBookingDate(r.event_date)}</td>
                         <td className="py-3 pr-4">{r.guest_count}</td>
                         <td className="py-3"><BookingStatusBadge status={r.status} /></td>
                       </tr>

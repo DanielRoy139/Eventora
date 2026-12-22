@@ -27,7 +27,6 @@ const menus = {
     { to: '/business/bookings', label: 'Booking Requests', icon: Calendar },
     { to: '/business/notifications', label: 'Notifications', icon: Bell },
     { to: '/business/messages', label: 'Messages', icon: MessageCircle, badgeKey: 'messages' },
-    { to: '/business/analytics', label: 'Analytics', icon: BarChart3 },
     { to: '/business/settings', label: 'Settings', icon: Settings },
   ],
   admin: [
@@ -43,6 +42,7 @@ const menus = {
       ],
     },
     { to: '/admin/verified-businesses', label: 'Verified Businesses', icon: FileCheck },
+    { to: '/admin/bookings', label: 'Bookings', icon: Calendar },
     { to: '/admin/notifications', label: 'Notifications', icon: Bell },
     { to: '/admin/messages', label: 'Messages', icon: MessageCircle, badgeKey: 'messages' },
     { to: '/admin/reports', label: 'Reports', icon: BarChart3 },

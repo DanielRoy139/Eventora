@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { CheckCircle2, XCircle, Bell, X } from 'lucide-react'
 import { api } from '../services/api'
 import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
+import { notificationHref } from '../utils/notifications'
 
 function sessionKey(userId) {
   return `eventora_alerted_${userId}`
@@ -29,6 +30,7 @@ function markAlerted(userId, ids) {
 export default function DashboardStatusAlerts({ role = 'customer' }) {
   const { user } = useAuth()
   const { toastSuccess, toastError, toastInfo } = useToast()
+  const navigate = useNavigate()
   const [alerts, setAlerts] = useState([])
 
   useEffect(() => {
@@ -112,27 +114,38 @@ export default function DashboardStatusAlerts({ role = 'customer' }) {
             ? 'border-red-200 bg-red-50'
             : 'border-velvet-gold/30 bg-velvet-gold/10'
 
+        const href = notificationHref(n, user?.role || role)
         return (
-          <div key={n.id} className={`flex items-start gap-3 rounded-2xl border p-4 ${wrap}`}>
+          <div
+            key={n.id}
+            role="button"
+            tabIndex={0}
+            onClick={async () => {
+              await dismiss(n.id)
+              if (href) navigate(href)
+            }}
+            onKeyDown={async (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                await dismiss(n.id)
+                if (href) navigate(href)
+              }
+            }}
+            className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 ${wrap}`}
+          >
             <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${isGood ? 'text-velvet-sage' : isBad ? 'text-red-600' : 'text-velvet-burgundy'}`} />
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-velvet-charcoal">{n.title}</p>
               <p className="mt-0.5 text-sm text-gray-600">{n.message}</p>
               <div className="mt-2 flex flex-wrap gap-3 text-xs font-medium">
-                {role === 'customer' && (
-                  <Link to="/dashboard/bookings" className="text-velvet-burgundy hover:underline">
-                    View My Bookings
-                  </Link>
-                )}
-                {role === 'business' && text.includes('booking') && (
-                  <Link to="/business/bookings" className="text-velvet-burgundy hover:underline">
-                    View Booking Requests
-                  </Link>
-                )}
-                {role === 'business' && (text.includes('verif') || text.includes('business request')) && (
-                  <Link to="/business/settings" className="text-velvet-burgundy hover:underline">
-                    Business Settings
-                  </Link>
+                {href && (
+                  <span className="text-velvet-burgundy">
+                    {role === 'business' && href.includes('/bookings')
+                      ? 'View Booking Requests'
+                      : role === 'customer' && href.includes('/bookings')
+                        ? 'View My Bookings'
+                        : 'Open'}
+                  </span>
                 )}
                 <Link
                   to={
@@ -142,6 +155,7 @@ export default function DashboardStatusAlerts({ role = 'customer' }) {
                         ? '/admin/notifications'
                         : '/notifications'
                   }
+                  onClick={(e) => e.stopPropagation()}
                   className="text-gray-500 hover:underline"
                 >
                   All notifications
@@ -150,7 +164,10 @@ export default function DashboardStatusAlerts({ role = 'customer' }) {
             </div>
             <button
               type="button"
-              onClick={() => dismiss(n.id)}
+              onClick={(e) => {
+                e.stopPropagation()
+                dismiss(n.id)
+              }}
               className="rounded-lg p-1 text-gray-400 hover:bg-white/70 hover:text-velvet-charcoal"
               aria-label="Dismiss"
             >

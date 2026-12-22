@@ -38,6 +38,15 @@ router.get('/pending-verifications', async (_req, res) => {
   }
 })
 
+router.get('/bookings', async (_req, res) => {
+  try {
+    const bookings = await db.getAdminBookings()
+    res.json({ bookings, total: bookings.length })
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Failed to load bookings' })
+  }
+})
+
 router.get('/verified-businesses', async (_req, res) => {
   try {
     const businesses = await db.getVerifiedBusinesses()

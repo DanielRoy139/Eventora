@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ImagePlus, Upload, X, Images, Trash2, Plus, MapPin } from 'lucide-react'
 import { api } from '../../services/api'
 import { facilities as FACILITY_OPTIONS } from '../../constants'
@@ -61,6 +62,8 @@ export default function BusinessListings() {
   const [coordPaste, setCoordPaste] = useState('')
   const [gallery, setGallery] = useState([])
   const [showForm, setShowForm] = useState(false)
+  const [modalMounted, setModalMounted] = useState(false)
+  const [modalActive, setModalActive] = useState(false)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
@@ -88,6 +91,51 @@ export default function BusinessListings() {
   }
 
   useEffect(() => { load() }, [])
+
+  const closeForm = () => {
+    setShowForm(false)
+  }
+
+  useEffect(() => {
+    if (showForm) {
+      setModalMounted(true)
+      let secondFrame = 0
+      const firstFrame = requestAnimationFrame(() => {
+        secondFrame = requestAnimationFrame(() => setModalActive(true))
+      })
+      return () => {
+        cancelAnimationFrame(firstFrame)
+        cancelAnimationFrame(secondFrame)
+      }
+    }
+
+    setModalActive(false)
+    const timer = window.setTimeout(() => {
+      setModalMounted(false)
+      setEditingId(null)
+      setForm(emptyForm)
+      setSelectedFacilities([])
+      setCoordPaste('')
+      setGallery([])
+      setCustomArea('')
+      setError('')
+    }, 240)
+    return () => window.clearTimeout(timer)
+  }, [showForm])
+
+  useEffect(() => {
+    if (!modalMounted) return undefined
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeForm()
+    }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [modalMounted])
 
   const areaOptions = useMemo(() => {
     const fromVenues = venues.map((v) => v.area).filter(Boolean)
@@ -213,12 +261,6 @@ export default function BusinessListings() {
 
       load()
       setShowForm(false)
-      setEditingId(null)
-      setForm(emptyForm)
-      setSelectedFacilities([])
-      setCoordPaste('')
-      setGallery([])
-      setCustomArea('')
       if (selectedArea) setAreaFilter(selectedArea)
       if (form.venue_type) setTypeFilter(form.venue_type)
     } catch (err) {
@@ -279,9 +321,6 @@ export default function BusinessListings() {
       await api.deleteVenue(v.id)
       if (editingId === v.id) {
         setShowForm(false)
-        setEditingId(null)
-        setForm(emptyForm)
-        setGallery([])
       }
       load()
     } catch (err) {
@@ -312,21 +351,6 @@ export default function BusinessListings() {
     setError('')
   }
 
-  const resetForm = () => {
-    if (showForm) {
-      setShowForm(false)
-      setEditingId(null)
-      setForm(emptyForm)
-      setSelectedFacilities([])
-      setCoordPaste('')
-      setGallery([])
-      setCustomArea('')
-      setError('')
-    } else {
-      openAddForm()
-    }
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -338,8 +362,8 @@ export default function BusinessListings() {
             {typeFilter !== 'all' ? ` · ${typeFilter}` : ''}
           </p>
         </div>
-        <button onClick={resetForm} className="btn-primary text-sm" disabled={(!approvalKnown || !isApproved) && !showForm}>
-          {showForm ? 'Cancel' : (<><Plus className="h-4 w-4" /> Add Venue</>)}
+        <button onClick={openAddForm} className="btn-primary text-sm" disabled={!approvalKnown || !isApproved}>
+          <Plus className="h-4 w-4" /> Add Venue
         </button>
       </div>
 
@@ -476,21 +500,55 @@ export default function BusinessListings() {
       {loadError && (
         <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600">{loadError}</div>
       )}
-
-      {/* Existing venues heading */}
-      {!showForm && (
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-base font-semibold text-velvet-charcoal">
-            Existing Venues
-            {areaFilter !== 'all' ? ` — ${areaFilter}` : ''}
-            {typeFilter !== 'all' ? ` · ${typeFilter}` : ''}
-          </h3>
-          <span className="text-sm text-gray-500">{filteredVenues.length} shown</span>
-        </div>
+      {error && !showForm && (
+        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</div>
       )}
 
-      {showForm && (
-        <form onSubmit={submit} className="card-velvet grid gap-4 p-6 sm:grid-cols-2">
+      {/* Existing venues heading */}
+      <div className="flex items-center justify-between">
+        <h3 className="font-display text-base font-semibold text-velvet-charcoal">
+          Existing Venues
+          {areaFilter !== 'all' ? ` — ${areaFilter}` : ''}
+          {typeFilter !== 'all' ? ` · ${typeFilter}` : ''}
+        </h3>
+        <span className="text-sm text-gray-500">{filteredVenues.length} shown</span>
+      </div>
+
+      {modalMounted && createPortal(
+        <div
+          className={`fixed inset-0 z-[90] flex items-end justify-center bg-velvet-charcoal/55 p-0 backdrop-blur-[2px] transition-opacity duration-200 ease-out sm:items-center sm:p-4 ${
+            modalActive ? 'opacity-100' : 'opacity-0'
+          }`}
+          onClick={closeForm}
+        >
+          <div
+            className={`flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-velvet transition-all duration-200 ease-out sm:rounded-3xl ${
+              modalActive ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-6 scale-95 opacity-0'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="venue-form-title"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-velvet-gold/15 px-5 py-4 sm:px-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-velvet-gold">
+                  {editingId ? 'Edit listing' : 'New listing'}
+                </p>
+                <h3 id="venue-form-title" className="mt-1 font-display text-xl font-semibold text-velvet-charcoal">
+                  {editingId ? 'Edit Venue' : 'Add Venue'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={closeForm}
+                className="rounded-lg p-2 text-gray-400 hover:bg-velvet-cream hover:text-velvet-charcoal"
+                aria-label="Close venue form"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+        <form onSubmit={submit} className="grid gap-4 overflow-y-auto p-5 sm:grid-cols-2 sm:p-6">
           <Field label="Venue Name">
             <input className="input-velvet" value={form.name} onChange={set('name')} required />
           </Field>
@@ -743,10 +801,18 @@ export default function BusinessListings() {
 
           {error && <p className="sm:col-span-2 text-sm text-red-600">{error}</p>}
 
-          <button type="submit" disabled={saving || uploading} className="btn-primary sm:col-span-2">
-            {saving ? 'Saving...' : editingId ? 'Update Venue' : 'Upload Listing'}
-          </button>
+          <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
+            <button type="button" onClick={closeForm} className="btn-ghost text-sm">
+              Cancel
+            </button>
+            <button type="submit" disabled={saving || uploading} className="btn-primary">
+              {saving ? 'Saving...' : editingId ? 'Update Venue' : 'Upload Listing'}
+            </button>
+          </div>
         </form>
+          </div>
+        </div>,
+        document.body
       )}
 
       {filteredVenues.length === 0 ? (

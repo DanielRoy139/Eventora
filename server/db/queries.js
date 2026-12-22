@@ -367,6 +367,25 @@ export const db = {
     return rows.map((r) => ({ ...r, per_head_price: Number(r.per_head_price), perHead: Number(r.per_head_price), minGuests: r.min_guests, dishes: r.dishes || [] }))
   },
 
+  async getCateringPackageById(id) {
+    const { rows } = await query(
+      `SELECT cp.*, b.business_name AS caterer, b.user_id AS owner_user_id, b.email AS business_email, b.verified
+       FROM catering_packages cp
+       JOIN businesses b ON cp.business_id = b.id
+       WHERE cp.id = $1`,
+      [id]
+    )
+    const row = rows[0]
+    if (!row) return null
+    const dishes = Array.isArray(row.dishes) ? row.dishes : []
+    return {
+      ...row,
+      per_head_price: Number(row.per_head_price),
+      min_guests: Number(row.min_guests) || 0,
+      dishes,
+    }
+  },
+
   async getDecorationThemes() {
     const { rows } = await query(`
       SELECT dt.*, b.business_name AS decorator, b.verified
@@ -475,7 +494,49 @@ export const db = {
 
   async getNotifications(userId) {
     const { rows } = await query('SELECT * FROM notifications WHERE user_id=$1 ORDER BY created_at DESC', [userId])
-    return rows
+    const chatMissing = rows.filter((n) => {
+      if (n.conversation_id) return false
+      const type = String(n.type || '').toLowerCase()
+      const text = `${n.title || ''} ${n.message || ''}`.toLowerCase()
+      return type === 'chat' || text.includes('new message') || text.includes('support chat')
+    })
+    if (!chatMissing.length) return rows
+
+    const bodies = [
+      ...new Set(
+        chatMissing
+          .map((n) => {
+            const msg = String(n.message || '')
+            const idx = msg.indexOf(': ')
+            return idx > 0 ? msg.slice(idx + 2) : msg
+          })
+          .filter(Boolean)
+      ),
+    ]
+    if (!bodies.length) return rows
+
+    try {
+      const { rows: matches } = await query(
+        `SELECT DISTINCT ON (m.body) m.body, m.conversation_id
+         FROM chat_messages m
+         JOIN conversations c ON c.id = m.conversation_id
+         WHERE (c.customer_id = $1 OR c.business_user_id = $1 OR c.admin_id = $1)
+           AND m.body = ANY($2::text[])
+         ORDER BY m.body, m.created_at DESC`,
+        [userId, bodies]
+      )
+      const byBody = Object.fromEntries(matches.map((m) => [m.body, m.conversation_id]))
+      return rows.map((n) => {
+        if (n.conversation_id) return n
+        const msg = String(n.message || '')
+        const idx = msg.indexOf(': ')
+        const body = idx > 0 ? msg.slice(idx + 2) : msg
+        const convId = byBody[msg] || byBody[body]
+        return convId ? { ...n, conversation_id: convId } : n
+      })
+    } catch {
+      return rows
+    }
   },
 
   async addNotification({ user_id, title, message, type, conversation_id }) {
@@ -527,21 +588,32 @@ export const db = {
   },
 
   async getBookings(userId, role) {
+    const selectSql = `
+      SELECT br.*,
+             v.name AS venue_name,
+             u.name AS customer_name,
+             b.business_name AS caterer_name,
+             cp.name AS catering_package_name
+      FROM booking_requests br
+      LEFT JOIN venues v ON br.venue_id = v.id
+      LEFT JOIN users u ON br.customer_id = u.id
+      LEFT JOIN businesses b ON br.business_id = b.id
+      LEFT JOIN catering_packages cp ON br.catering_package_id = cp.id
+    `
     if (role === 'business') {
       const { rows } = await query(
-        `SELECT br.*, v.name AS venue_name, u.name AS customer_name
-         FROM booking_requests br
-         JOIN venues v ON br.venue_id = v.id
-         JOIN users u ON br.customer_id = u.id
+        `${selectSql}
          WHERE v.business_id IN (SELECT id FROM businesses WHERE user_id = $1)
+            OR br.business_id IN (SELECT id FROM businesses WHERE user_id = $1)
          ORDER BY br.created_at DESC`,
         [userId]
       )
       return rows
     }
     const { rows } = await query(
-      `SELECT br.*, v.name AS venue_name FROM booking_requests br
-       JOIN venues v ON br.venue_id = v.id WHERE br.customer_id = $1 ORDER BY br.created_at DESC`,
+      `${selectSql}
+       WHERE br.customer_id = $1
+       ORDER BY br.created_at DESC`,
       [userId]
     )
     return rows
@@ -684,6 +756,127 @@ export const db = {
     return { ...rows[0], venue_name: venue.name }
   },
 
+  async createCateringBooking(data) {
+    const customerId = Number(data.customer_id)
+    const guestCount = Number(data.guest_count)
+    const timeSlot = ['morning', 'lunch', 'night'].includes(data.time_slot) ? data.time_slot : 'night'
+    const eventDate = data.event_date
+    const eventType = data.event_type || 'Wedding'
+    const notes = data.notes || ''
+    const groups = Array.isArray(data.groups) ? data.groups : []
+
+    if (!customerId || !eventDate || !guestCount || guestCount < 1) {
+      throw new Error('Please select event date, time slot, and guest count.')
+    }
+    if (!groups.length) {
+      throw new Error('Please select a catering package or custom menu.')
+    }
+
+    const created = []
+    for (const group of groups) {
+      const businessId = Number(group.business_id)
+      const packageId = group.catering_package_id ? Number(group.catering_package_id) : null
+      const perHead = Number(group.per_head) || 0
+      const minGuests = Number(group.min_guests) || 0
+      const estimatedCost = Math.round(perHead * guestCount)
+      const snapshot = group.snapshot || {}
+      const label = snapshot.label || snapshot.package_name || snapshot.caterer || 'Catering'
+
+      if (!businessId) throw new Error('Caterer not found for this booking.')
+      if (minGuests > 0 && guestCount < minGuests) {
+        throw new Error(`This catering option needs at least ${minGuests} guests.`)
+      }
+
+      const { rows } = await query(
+        `INSERT INTO booking_requests
+           (customer_id, venue_id, business_id, booking_type, event_date, time_slot, guest_count, event_type, notes,
+            catering_package_id, catering_snapshot, venue_cost, addon_cost, estimated_cost, status)
+         VALUES ($1, NULL, $2, 'catering', $3, $4, $5, $6, $7, $8, $9::jsonb, 0, 0, $10, 'pending')
+         RETURNING *`,
+        [
+          customerId,
+          businessId,
+          eventDate,
+          timeSlot,
+          guestCount,
+          eventType,
+          notes,
+          packageId,
+          JSON.stringify(snapshot),
+          estimatedCost,
+        ]
+      )
+
+      const booking = {
+        ...rows[0],
+        venue_name: label,
+        caterer_name: snapshot.caterer || null,
+        catering_package_name: snapshot.package_name || null,
+      }
+      created.push(booking)
+
+      try {
+        await this.addNotification({
+          user_id: customerId,
+          title: 'Catering Request Submitted',
+          message: `Your catering request for ${label} is Pending. Waiting for the caterer to respond.`,
+          type: 'booking',
+        })
+
+        const customer = await this.getUserById(customerId)
+        const ownerRes = await query(
+          `SELECT b.user_id, b.business_name, b.email AS business_email,
+                  u.name AS owner_name, u.email AS owner_email
+           FROM businesses b
+           JOIN users u ON u.id = b.user_id
+           WHERE b.id = $1`,
+          [businessId]
+        )
+        const owner = ownerRes.rows[0]
+        if (owner?.user_id) {
+          await this.addNotification({
+            user_id: owner.user_id,
+            title: 'New Catering Request',
+            message: `New catering request for ${label} on ${eventDate} (${timeSlot}). Open Booking Requests to accept or reject.`,
+            type: 'booking',
+          })
+          const ownerEmail = owner.business_email || owner.owner_email
+          emailBookingToOwner({
+            ownerEmail,
+            ownerName: owner.owner_name,
+            customerName: customer?.name,
+            venueName: label,
+            eventDate,
+            timeSlot,
+            guestCount,
+            eventType,
+            bookingId: rows[0].id,
+          }).catch(() => {})
+        }
+
+        if (customer?.email) {
+          emailBookingSubmittedToCustomer({
+            customerEmail: customer.email,
+            customerName: customer.name,
+            venueName: label,
+            eventDate,
+            timeSlot,
+          }).catch(() => {})
+        }
+
+        await this.notifyAdmins({
+          title: 'New Catering Request',
+          message: `${customer?.name || 'A customer'} requested ${label} on ${eventDate} (${timeSlot}).`,
+          type: 'booking',
+        })
+      } catch (notifErr) {
+        console.error('Catering notification failed (booking still saved):', notifErr.message)
+      }
+    }
+
+    return created
+  },
+
   async updateBookingStatus(id, status) {
     const { rows } = await query(
       'UPDATE booking_requests SET status=$2, updated_at=NOW() WHERE id=$1 RETURNING *',
@@ -694,18 +887,27 @@ export const db = {
       let title = 'Booking Status Updated'
       let message = `Your booking request is now: ${status.replace(/_/g, ' ')}.`
 
+      const isCatering = booking.booking_type === 'catering'
       if (status === 'accepted') {
         title = 'Booking Request Accepted'
-        message = 'Great news! The hall owner accepted your booking request. Check My Bookings for details.'
+        message = isCatering
+          ? 'Great news! The caterer accepted your catering request. Check My Bookings for details.'
+          : 'Great news! The hall owner accepted your booking request. Check My Bookings for details.'
       } else if (status === 'rejected') {
         title = 'Booking Request Declined'
-        message = 'The hall owner declined your booking request. You can browse other venues and try again.'
+        message = isCatering
+          ? 'The caterer declined your catering request. You can browse other packages and try again.'
+          : 'The hall owner declined your booking request. You can browse other venues and try again.'
       } else if (status === 'contacted') {
-        title = 'Hall Owner Contacted You'
-        message = 'The venue owner marked your request as contacted. They may reach out soon.'
+        title = isCatering ? 'Caterer Contacted You' : 'Hall Owner Contacted You'
+        message = isCatering
+          ? 'The caterer marked your request as contacted. They may reach out soon.'
+          : 'The venue owner marked your request as contacted. They may reach out soon.'
       } else if (status === 'visit_scheduled') {
-        title = 'Venue Visit Scheduled'
-        message = 'A visit has been scheduled for your booking request. Check My Bookings for updates.'
+        title = isCatering ? 'Catering Follow-up Scheduled' : 'Venue Visit Scheduled'
+        message = isCatering
+          ? 'A follow-up has been scheduled for your catering request. Check My Bookings for updates.'
+          : 'A visit has been scheduled for your booking request. Check My Bookings for updates.'
       }
 
       await this.addNotification({
@@ -716,10 +918,14 @@ export const db = {
       })
 
       try {
-        const venue = await this.getVenueById(booking.venue_id)
+        const venue = booking.venue_id ? await this.getVenueById(booking.venue_id) : null
+        const snapshot = booking.catering_snapshot && typeof booking.catering_snapshot === 'object'
+          ? booking.catering_snapshot
+          : {}
+        const bookingLabel = venue?.name || snapshot.label || snapshot.package_name || snapshot.caterer || (booking.booking_type === 'catering' ? 'Catering' : 'A venue')
         await this.notifyAdmins({
           title: 'Booking Status Updated',
-          message: `${venue?.name || 'A venue'} booking #${booking.id} is now ${status.replace(/_/g, ' ')}.`,
+          message: `${bookingLabel} booking #${booking.id} is now ${status.replace(/_/g, ' ')}.`,
           type: 'booking',
         })
       } catch (adminNotifErr) {
@@ -728,10 +934,13 @@ export const db = {
 
       try {
         const details = await query(
-          `SELECT br.*, u.name AS customer_name, u.email AS customer_email, v.name AS venue_name
+          `SELECT br.*, u.name AS customer_name, u.email AS customer_email,
+                  COALESCE(v.name, cp.name, b.business_name, 'Catering') AS venue_name
            FROM booking_requests br
            JOIN users u ON u.id = br.customer_id
-           JOIN venues v ON v.id = br.venue_id
+           LEFT JOIN venues v ON v.id = br.venue_id
+           LEFT JOIN catering_packages cp ON cp.id = br.catering_package_id
+           LEFT JOIN businesses b ON b.id = br.business_id
            WHERE br.id = $1`,
           [id]
         )
@@ -821,6 +1030,26 @@ export const db = {
        LEFT JOIN users u ON u.id = b.user_id
        WHERE COALESCE(b.verification_status, CASE WHEN b.verified THEN 'approved' ELSE 'pending' END) = 'pending'
        ORDER BY b.created_at DESC NULLS LAST, b.id DESC`
+    )
+    return rows
+  },
+
+  async getAdminBookings() {
+    const { rows } = await query(
+      `SELECT br.*,
+              v.name AS venue_name,
+              u.name AS customer_name,
+              u.email AS customer_email,
+              COALESCE(vb.business_name, b.business_name) AS business_name,
+              b.business_name AS caterer_name,
+              cp.name AS catering_package_name
+       FROM booking_requests br
+       LEFT JOIN venues v ON br.venue_id = v.id
+       LEFT JOIN businesses vb ON vb.id = v.business_id
+       LEFT JOIN users u ON br.customer_id = u.id
+       LEFT JOIN businesses b ON br.business_id = b.id
+       LEFT JOIN catering_packages cp ON br.catering_package_id = cp.id
+       ORDER BY br.created_at DESC, br.id DESC`
     )
     return rows
   },

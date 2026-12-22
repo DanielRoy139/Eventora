@@ -65,6 +65,7 @@ export default function AdminUsers() {
         </div>
         <div className="flex flex-wrap gap-2">
           {[
+            { to: '/admin/users', label: 'All' },
             { to: '/admin/users/customers', label: 'Customers' },
             { to: '/admin/users/business', label: 'Business' },
             { to: '/admin/users/admins', label: 'Admins' },

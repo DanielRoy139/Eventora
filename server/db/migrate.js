@@ -69,6 +69,11 @@ export async function migrate() {
     END
     WHERE image_url IS NULL OR image_url = ''
   `)
+  await pool.query(`ALTER TABLE booking_requests ALTER COLUMN venue_id DROP NOT NULL`)
+  await pool.query(`ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS business_id INTEGER REFERENCES businesses(id) ON DELETE SET NULL`)
+  await pool.query(`ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS booking_type VARCHAR(20) DEFAULT 'venue'`)
+  await pool.query(`ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS catering_snapshot JSONB DEFAULT '{}'::jsonb`)
+  await pool.query(`UPDATE booking_requests SET booking_type = 'venue' WHERE booking_type IS NULL`)
   await pool.query(`ALTER TABLE businesses ADD COLUMN IF NOT EXISTS verification_status VARCHAR(20) DEFAULT 'pending'`)
   await pool.query(`
     UPDATE businesses

@@ -540,11 +540,9 @@ export default function ChatWidget() {
                               : 'rounded-bl-md bg-white text-gray-800'
                           }`}
                         >
-                          {!mine && (
-                            <p className="mb-0.5 text-[10px] font-medium opacity-70">
-                              {m.sender_name}
-                            </p>
-                          )}
+                          <p className={`mb-0.5 text-[10px] font-medium ${mine ? 'text-white/80' : 'opacity-70'}`}>
+                            {m.sender_name}
+                          </p>
                           <p className="whitespace-pre-wrap break-words">{m.body}</p>
                           <p className={`mt-1 text-[10px] ${mine ? 'text-white/70' : 'text-gray-400'}`}>
                             {timeLabel(m.created_at)}

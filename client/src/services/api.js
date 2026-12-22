@@ -36,6 +36,7 @@ export const api = {
 
   getCatering: () => request('/catering'),
   compareCatering: (guests, venueId) => request(`/catering/compare?guests=${guests}&venueId=${venueId || ''}`),
+  bookCatering: (body) => request('/catering/book', { method: 'POST', body: JSON.stringify(body) }),
   getDecoration: () => request('/decoration'),
   getAddons: (venueId) => request(`/packages/addons?venueId=${encodeURIComponent(venueId)}`),
   estimatePackage: (body) => request('/packages/estimate', { method: 'POST', body: JSON.stringify(body) }),
@@ -102,6 +103,7 @@ export const api = {
   getAdminUsers: (role) => request(`/admin/users${role ? `?role=${role}` : ''}`),
   getPendingVerifications: () => request('/admin/pending-verifications'),
   getVerifiedBusinesses: () => request('/admin/verified-businesses'),
+  getAdminBookings: () => request('/admin/bookings'),
   verifyBusiness: (id, verified) => request(`/admin/verify/${id}`, { method: 'PATCH', body: JSON.stringify({ verified }) }),
   getAdminReports: () => request('/admin/reports'),
 

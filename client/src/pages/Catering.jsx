@@ -1,14 +1,21 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../services/api'
 import { Star, BadgeCheck, Users } from 'lucide-react'
 import { formatPrice } from '../utils/format'
 import SmoothCardSlider from '../components/SmoothCardSlider'
 import CustomCateringBuilder from '../components/CustomCateringBuilder'
+import CateringBookingForm from '../components/CateringBookingForm'
+import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
 
 export default function Catering() {
+  const { user } = useAuth()
+  const { toastInfo } = useToast()
+  const navigate = useNavigate()
   const [packages, setPackages] = useState([])
   const [selectedCaterer, setSelectedCaterer] = useState('')
+  const [booking, setBooking] = useState(null)
 
   useEffect(() => {
     api.getCatering().then((d) => {
@@ -28,6 +35,43 @@ export default function Catering() {
     () => (selectedCaterer ? packages.filter((p) => p.caterer === selectedCaterer) : []),
     [packages, selectedCaterer]
   )
+
+  const requireCustomer = () => {
+    if (!user) {
+      navigate('/login', { state: { from: '/catering' } })
+      return false
+    }
+    if (user.role !== 'customer') {
+      toastInfo('Customer account needed', 'Login as a customer to book catering.')
+      return false
+    }
+    return true
+  }
+
+  const bookPackage = (pkg) => {
+    if (!requireCustomer()) return
+    setBooking({
+      mode: 'package',
+      packageId: pkg.id,
+      packageName: pkg.name,
+      caterer: pkg.caterer,
+      perHead: Number(pkg.per_head_price || pkg.perHead || 0),
+      minGuests: Number(pkg.min_guests || pkg.minGuests || 50),
+    })
+  }
+
+  const bookCustom = ({ items, guests, perHead, minGuests }) => {
+    if (!requireCustomer()) return
+    const caterersInMenu = [...new Set(items.map((item) => item.caterer).filter(Boolean))]
+    setBooking({
+      mode: 'custom',
+      items,
+      guestCount: guests,
+      perHead,
+      minGuests,
+      caterer: caterersInMenu.join(', '),
+    })
+  }
 
   return (
     <div className="px-4 py-8 lg:px-8">
@@ -98,14 +142,32 @@ export default function Catering() {
                       </li>
                     ))}
                   </ul>
+                  <button
+                    type="button"
+                    onClick={() => bookPackage(pkg)}
+                    className="btn-primary mt-5 w-full text-sm"
+                  >
+                    Book Catering
+                  </button>
                 </div>
               </article>
             ))}
           </SmoothCardSlider>
         </div>
 
-        <CustomCateringBuilder packages={packages} selectedCaterer={selectedCaterer} />
+        <CustomCateringBuilder
+          packages={packages}
+          selectedCaterer={selectedCaterer}
+          onBook={bookCustom}
+        />
       </div>
+
+      {booking && (
+        <CateringBookingForm
+          booking={booking}
+          onClose={() => setBooking(null)}
+        />
+      )}
     </div>
   )
 }

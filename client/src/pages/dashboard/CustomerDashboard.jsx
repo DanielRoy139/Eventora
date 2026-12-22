@@ -63,8 +63,8 @@ export default function CustomerDashboard() {
         <div className="card-velvet p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-display text-lg font-semibold">My Hall Bookings</h2>
-              <p className="text-sm text-gray-500">Status shows if the venue owner accepted your request</p>
+              <h2 className="font-display text-lg font-semibold">My Bookings</h2>
+              <p className="text-sm text-gray-500">Venue and catering requests, with owner response status</p>
             </div>
             <Calendar className="h-5 w-5 text-velvet-burgundy" />
           </div>
@@ -73,8 +73,11 @@ export default function CustomerDashboard() {
             {loading && <p className="text-sm text-gray-400">Loading bookings...</p>}
             {!loading && recent.length === 0 && (
               <div className="rounded-xl bg-velvet-cream p-6 text-center">
-                <p className="text-gray-500">You haven’t booked any hall yet.</p>
-                <Link to="/venues" className="btn-primary mt-4 inline-flex text-sm">Browse Venues</Link>
+                <p className="text-gray-500">You haven’t booked a venue or catering yet.</p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <Link to="/venues" className="btn-primary inline-flex text-sm">Browse Venues</Link>
+                  <Link to="/catering" className="btn-secondary inline-flex text-sm">Book Catering</Link>
+                </div>
               </div>
             )}
             {recent.map((b) => (

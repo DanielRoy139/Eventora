@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, Filter } from 'lucide-react'
 import { api } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
@@ -13,10 +13,25 @@ const BOOKING_FILTERS = [
 
 export default function AdminVerifiedBusinesses() {
   const { toastError } = useToast()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedFilter = searchParams.get('filter')
   const [businesses, setBusinesses] = useState([])
   const [loading, setLoading] = useState(true)
-  const [bookingFilter, setBookingFilter] = useState('all')
+  const [bookingFilter, setBookingFilter] = useState(
+    BOOKING_FILTERS.some((filter) => filter.id === requestedFilter) ? requestedFilter : 'all'
+  )
   const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    const next = BOOKING_FILTERS.some((filter) => filter.id === requestedFilter) ? requestedFilter : 'all'
+    setBookingFilter(next)
+  }, [requestedFilter])
+
+  const changeFilter = (id) => {
+    setBookingFilter(id)
+    if (id === 'all') setSearchParams({}, { replace: true })
+    else setSearchParams({ filter: id }, { replace: true })
+  }
 
   const load = () => {
     setLoading(true)
@@ -100,7 +115,7 @@ export default function AdminVerifiedBusinesses() {
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setBookingFilter(f.id)}
+                onClick={() => changeFilter(f.id)}
                 className={`rounded-full px-3 py-1 text-xs font-medium ${
                   bookingFilter === f.id
                     ? 'bg-velvet-burgundy text-white'

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Bell, Check, MessageCircle } from 'lucide-react'
 import { api } from '../services/api'
 import { useAuth } from '../context/AuthContext'
-import { isMessageNotification, notificationHref } from '../utils/notifications'
+import { notificationActionLabel, resolveNotificationHref } from '../utils/notifications'
 
 function timeAgo(dateStr) {
   if (!dateStr) return ''
@@ -53,7 +53,7 @@ export default function SiteNotifications() {
 
   const openNotification = async (n) => {
     if (!n.read) await markRead(n.id).catch(() => {})
-    const href = notificationHref(n, user?.role)
+    const href = await resolveNotificationHref(n, user?.role, () => api.getConversations())
     if (href) navigate(href)
   }
 
@@ -117,20 +117,19 @@ export default function SiteNotifications() {
 
         <div className="divide-y divide-velvet-gold/15">
           {notifications.map((n) => {
-            const isMessage = isMessageNotification(n)
             return (
               <div
                 key={n.id}
-                role={isMessage ? 'button' : undefined}
-                tabIndex={isMessage ? 0 : undefined}
-                onClick={isMessage ? () => openNotification(n) : undefined}
-                onKeyDown={isMessage ? (e) => {
+                role="button"
+                tabIndex={0}
+                onClick={() => openNotification(n)}
+                onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
                     openNotification(n)
                   }
-                } : undefined}
-                className={`flex gap-4 p-5 transition-colors ${n.read ? 'bg-white' : 'bg-velvet-burgundy/[0.03]'} ${isMessage ? 'cursor-pointer hover:bg-velvet-cream' : ''}`}
+                }}
+                className={`flex cursor-pointer gap-4 p-5 transition-colors hover:bg-velvet-cream ${n.read ? 'bg-white' : 'bg-velvet-burgundy/[0.03]'}`}
               >
                 <span className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${n.read ? 'bg-gray-300' : 'bg-velvet-burgundy'}`} />
                 <div className="min-w-0 flex-1">
@@ -142,11 +141,9 @@ export default function SiteNotifications() {
                   </div>
                   <p className="mt-1 text-sm text-gray-600">{n.message}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
-                    {isMessage && (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-velvet-burgundy">
-                        <MessageCircle className="h-3.5 w-3.5" /> Open inbox
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-velvet-burgundy">
+                      <MessageCircle className="h-3.5 w-3.5" /> {notificationActionLabel(n, user?.role)}
+                    </span>
                     {!n.read && (
                       <button
                         type="button"

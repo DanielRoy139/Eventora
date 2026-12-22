@@ -48,7 +48,7 @@ export default function MyBookings() {
           <div>
             <h2 className="font-display text-lg font-semibold">My Bookings</h2>
             <p className="text-sm text-gray-500">
-              Halls you requested — status shows Accepted or Rejected after the owner responds
+              Venue and catering requests — status shows Accepted or Rejected after the owner responds
             </p>
           </div>
           <button type="button" onClick={load} className="btn-ghost text-sm">Refresh</button>
@@ -77,7 +77,10 @@ export default function MyBookings() {
         {!loading && filtered.length === 0 && (
           <div className="py-8 text-center">
             <p className="text-gray-500">No bookings in this filter.</p>
-            <Link to="/venues" className="btn-primary mt-4 inline-flex text-sm">Book a Venue</Link>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Link to="/venues" className="btn-primary inline-flex text-sm">Book a Venue</Link>
+              <Link to="/catering" className="btn-secondary inline-flex text-sm">Book Catering</Link>
+            </div>
           </div>
         )}
         <div className="space-y-3">

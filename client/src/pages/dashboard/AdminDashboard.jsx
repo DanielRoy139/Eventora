@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Users, Building2, FileCheck, AlertTriangle, BarChart3, RefreshCw } from 'lucide-react'
 import { api } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
@@ -14,6 +14,7 @@ function formatDate(value) {
 }
 
 export default function AdminDashboard() {
+  const location = useLocation()
   const { toastSuccess, toastError } = useToast()
   const [stats, setStats] = useState(null)
   const [pending, setPending] = useState([])
@@ -42,6 +43,11 @@ export default function AdminDashboard() {
     load()
   }, [])
 
+  useEffect(() => {
+    if (loading || location.hash !== '#pending-verifications') return
+    document.getElementById('pending-verifications')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [loading, location.hash])
+
   const verify = async (id, approved) => {
     setActingId(id)
     try {
@@ -59,10 +65,10 @@ export default function AdminDashboard() {
   }
 
   const cards = [
-    { label: 'Total Users', value: stats?.totalUsers ?? '—', icon: Users },
-    { label: 'Active Businesses', value: stats?.totalBusinesses ?? '—', icon: Building2 },
-    { label: 'Pending Verification', value: stats?.pendingVerifications ?? pending.length ?? '—', icon: FileCheck },
-    { label: 'Pending Bookings', value: stats?.pendingBookings ?? stats?.openReports ?? '—', icon: AlertTriangle },
+    { label: 'Total Users', value: stats?.totalUsers ?? '—', icon: Users, to: '/admin/users' },
+    { label: 'Active Businesses', value: stats?.totalBusinesses ?? '—', icon: Building2, to: '/admin/verified-businesses' },
+    { label: 'Pending Verification', value: stats?.pendingVerifications ?? pending.length ?? '—', icon: FileCheck, to: '/admin#pending-verifications' },
+    { label: 'Pending Bookings', value: stats?.pendingBookings ?? stats?.openReports ?? '—', icon: AlertTriangle, to: '/admin/bookings?status=pending' },
   ]
 
   const analytics = [
@@ -103,16 +109,20 @@ export default function AdminDashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((s) => (
-          <div key={s.label} className="card-velvet p-6">
+          <Link
+            key={s.label}
+            to={s.to}
+            className="card-velvet block p-6 transition hover:shadow-velvet focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-velvet-burgundy"
+          >
             <s.icon className="h-5 w-5 text-velvet-burgundy" />
             <p className="mt-3 font-display text-2xl font-bold">{loading ? '…' : s.value}</p>
             <p className="text-sm text-gray-500">{s.label}</p>
-          </div>
+          </Link>
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="card-velvet p-6">
+        <div id="pending-verifications" className="card-velvet scroll-mt-24 p-6">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-lg font-semibold">Pending Verifications</h2>

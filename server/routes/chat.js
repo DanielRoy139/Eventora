@@ -6,19 +6,17 @@ import { query } from '../db/pool.js'
 const router = Router()
 
 function conversationTitle(c, viewerRole) {
-  if (c.venue_name) return c.venue_name
-  if (c.subject) return c.subject
   if (viewerRole === 'customer') {
-    if (c.type === 'admin_customer') return 'Eventora Support'
+    if (c.type === 'admin_customer') return c.admin_name || 'Eventora Support'
     return c.business_name_user || 'Business'
   }
   if (viewerRole === 'business') {
-    if (c.type === 'admin_business') return 'Eventora Admin'
+    if (c.type === 'admin_business') return c.admin_name || 'Eventora Admin'
     return c.customer_name || 'Customer'
   }
   if (c.type === 'admin_customer') return c.customer_name || 'Customer'
   if (c.type === 'admin_business') return c.business_name_user || 'Business'
-  return c.customer_name || c.business_name_user || 'Chat'
+  return c.customer_name || c.business_name_user || c.admin_name || 'Chat'
 }
 
 async function getFirstAdminId() {
@@ -28,20 +26,39 @@ async function getFirstAdminId() {
   return rows[0]?.id || null
 }
 
+function conversationSenderName(conversation, senderId) {
+  if (Number(conversation.customer_id) === Number(senderId) && conversation.customer_name) {
+    return conversation.customer_name
+  }
+  if (Number(conversation.business_user_id) === Number(senderId) && conversation.business_name_user) {
+    return conversation.business_name_user
+  }
+  if (Number(conversation.admin_id) === Number(senderId) && conversation.admin_name) {
+    return conversation.admin_name
+  }
+  return null
+}
+
 async function notifyChatParticipants(conversation, senderId, preview) {
+  const full =
+    conversation.customer_name || conversation.business_name_user || conversation.admin_name
+      ? conversation
+      : (await db.getConversationById(conversation.id)) || conversation
+
   const recipients = []
-  const ids = [conversation.customer_id, conversation.business_user_id, conversation.admin_id]
+  const ids = [full.customer_id, full.business_user_id, full.admin_id]
   for (const id of ids) {
     if (id && Number(id) !== Number(senderId)) recipients.push(id)
   }
+  const from = conversationSenderName(full, senderId) || 'Someone'
   await Promise.all(
     recipients.map((user_id) =>
       db.addNotification({
         user_id,
         title: 'New message',
-        message: preview.slice(0, 120),
+        message: `${from}: ${preview.slice(0, 120)}`,
         type: 'chat',
-        conversation_id: conversation.id,
+        conversation_id: full.id,
       })
     )
   )
@@ -176,15 +193,17 @@ router.post('/start/support', authenticate, authorize('customer', 'business'), a
       await notifyChatParticipants(conversation, req.user.id, initial).catch(() => {})
     }
 
+    const full = await db.getConversationById(conversation.id)
+    const starterName =
+      req.user.role === 'business' ? full?.business_name_user : full?.customer_name
+
     db.notifyAdmins({
       title: 'New Support Chat',
-      message: `${req.user.name || 'A user'} (${req.user.role}) started a support conversation.`,
+      message: `${starterName || 'A user'} (${req.user.role}) started a support conversation.`,
       type: 'chat',
       exceptUserId: adminId,
       conversation_id: conversation.id,
     }).catch(() => {})
-
-    const full = await db.getConversationById(conversation.id)
     res.status(201).json({
       conversation: {
         ...full,

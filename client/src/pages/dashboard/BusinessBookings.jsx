@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../services/api'
-import { BookingStatusBadge } from '../../components/BookingStatus'
+import { BookingStatusBadge, bookingDisplayName, formatBookingDate } from '../../components/BookingStatus'
 import { formatPrice } from '../../utils/format'
 
 export default function BusinessBookings() {
@@ -32,7 +32,7 @@ export default function BusinessBookings() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-semibold">Booking Requests Inbox</h2>
-          <p className="text-sm text-gray-500">Accept or reject customer hall booking requests</p>
+          <p className="text-sm text-gray-500">Accept or reject customer venue and catering requests</p>
         </div>
         <button type="button" onClick={load} className="btn-ghost text-sm">Refresh</button>
       </div>
@@ -48,16 +48,23 @@ export default function BusinessBookings() {
           <div key={b.id} className="rounded-xl bg-velvet-cream p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="font-medium">{b.venue_name || `Venue #${b.venue_id}`}</p>
+                <p className="font-medium">{bookingDisplayName(b)}</p>
                 <p className="text-sm text-gray-500">
-                  Customer: {b.customer_name || '—'} · {String(b.event_date).slice(0, 10)} · {b.time_slot} · {b.guest_count} guests
+                  {b.booking_type === 'catering' ? 'Catering · ' : ''}
+                  Customer: {b.customer_name || '—'} · {formatBookingDate(b.event_date)} · {b.time_slot} · {b.guest_count} guests
                 </p>
                 {b.event_type && <p className="text-xs text-gray-400">Event: {b.event_type}</p>}
                 {Number(b.estimated_cost) > 0 && (
                   <p className="mt-1 text-xs font-medium text-velvet-burgundy">
-                    Venue {formatPrice(b.venue_cost || 0)}
-                    {Number(b.addon_cost) > 0 && ` + add-ons ${formatPrice(b.addon_cost)}`}
-                    {' = '}{formatPrice(b.estimated_cost)} estimated
+                    {b.booking_type === 'catering' ? (
+                      <>Catering {formatPrice(b.estimated_cost)} estimated</>
+                    ) : (
+                      <>
+                        Venue {formatPrice(b.venue_cost || 0)}
+                        {Number(b.addon_cost) > 0 && ` + add-ons ${formatPrice(b.addon_cost)}`}
+                        {' = '}{formatPrice(b.estimated_cost)} estimated
+                      </>
+                    )}
                   </p>
                 )}
                 {Array.isArray(b.addon_snapshot) && b.addon_snapshot.length > 0 && (
