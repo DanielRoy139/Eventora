@@ -90,10 +90,15 @@ export default function AdminDashboard() {
           Live platform overview from your database
           {stats ? ` · ${stats.totalVenues || 0} venues · ${stats.totalBookings || 0} bookings` : ''}
         </p>
-        <button type="button" onClick={load} className="btn-ghost text-sm" disabled={loading}>
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/admin/venues" className="btn-secondary text-sm">
+            View venues
+          </Link>
+          <button type="button" onClick={load} className="btn-ghost text-sm" disabled={loading}>
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,4 +1,4 @@
-import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, Link, useLocation, Navigate } from 'react-router-dom'
 import { useCallback, useEffect, useState } from 'react'
 import {
   LayoutDashboard, Heart, Calendar, Bell, User, Building2,
@@ -32,6 +32,7 @@ const menus = {
   ],
   admin: [
     { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/admin/venues', label: 'Venues', icon: Building2 },
     {
       label: 'Users',
       icon: Users,
@@ -156,8 +157,12 @@ function NavItem({ item, badgeCount = 0, collapsed = false, onExpand, onNavigate
 }
 
 export default function DashboardLayout({ role }) {
-  const { user, logout } = useAuth()
+  const { user, loading, logout } = useAuth()
   const items = menus[role] || menus.customer
+
+  if (!loading && role === 'admin' && user?.role !== 'admin') {
+    return <Navigate to="/login" replace />
+  }
   const [unreadMessages, setUnreadMessages] = useState(0)
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -197,7 +202,7 @@ export default function DashboardLayout({ role }) {
         } ${collapsed ? 'lg:w-20' : 'lg:w-64'}`}
       >
         <div className={`flex h-[73px] shrink-0 items-center border-b border-white/10 transition-all duration-300 ${collapsed ? 'px-4 lg:justify-center' : 'px-6'}`}>
-          <Link to="/" onClick={() => setMobileOpen(false)} className="flex min-w-0 items-center gap-2">
+          <Link to={role === 'admin' ? '/admin' : '/'} onClick={() => setMobileOpen(false)} className="flex min-w-0 items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-velvet-burgundy">
               <span className="font-display font-bold text-velvet-gold">E</span>
             </div>
@@ -298,10 +303,12 @@ export default function DashboardLayout({ role }) {
                 )}
               </Link>
               <NotificationBell />
-              <Link to="/" className="btn-ghost min-h-11 px-3 text-sm" aria-label="Back to Site">
-                <span className="sm:hidden">←</span>
-                <span className="hidden sm:inline">← Back to Site</span>
-              </Link>
+              {role !== 'admin' && (
+                <Link to="/" className="btn-ghost min-h-11 px-3 text-sm" aria-label="Back to Site">
+                  <span className="sm:hidden">←</span>
+                  <span className="hidden sm:inline">← Back to Site</span>
+                </Link>
+              )}
             </div>
           </div>
         </header>

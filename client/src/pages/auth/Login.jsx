@@ -31,6 +31,10 @@ export default function Login() {
     try {
       const data = await api.login(email, password)
       login(data.user, data.token)
+      if (data.user.role === 'admin') {
+        navigate('/admin', { replace: true })
+        return
+      }
       const from = location.state?.from
       navigate(isPublicSitePath(from) ? from : '/', { replace: true })
     } catch (err) {

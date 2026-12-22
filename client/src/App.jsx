@@ -13,6 +13,7 @@ import Register from './pages/auth/Register'
 import CustomerDashboard from './pages/dashboard/CustomerDashboard'
 import BusinessDashboard from './pages/dashboard/BusinessDashboard'
 import AdminDashboard from './pages/dashboard/AdminDashboard'
+import AdminVenues from './pages/dashboard/AdminVenues'
 import Profile from './pages/dashboard/Profile'
 import MyBookings from './pages/dashboard/MyBookings'
 import WishlistPage from './pages/dashboard/WishlistPage'
@@ -78,6 +79,7 @@ export default function App() {
 
         <Route path="admin" element={<DashboardLayout role="admin" />}>
           <Route index element={<AdminDashboard />} />
+          <Route path="venues" element={<AdminVenues />} />
           <Route path="users" element={<Navigate to="/admin/users/customers" replace />} />
           <Route path="users/:roleKey" element={<AdminUsers />} />
           <Route path="verification" element={<AdminVerification />} />

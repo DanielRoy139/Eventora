@@ -1,8 +1,14 @@
-import { Outlet } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
 import Navbar, { Footer } from '../components/Navbar'
 import ChatWidget from '../components/ChatWidget'
+import { useAuth } from '../context/AuthContext'
 
 export default function MainLayout() {
+  const { user, loading } = useAuth()
+  if (!loading && user?.role === 'admin') {
+    return <Navigate to="/admin" replace />
+  }
+
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <Navbar />
