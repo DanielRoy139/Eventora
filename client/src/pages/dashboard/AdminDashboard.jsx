@@ -1,39 +1,22 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Users, Building2, FileCheck, AlertTriangle, BarChart3, RefreshCw } from 'lucide-react'
 import { api } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 
-function formatDate(value) {
-  if (!value) return ''
-  try {
-    return new Date(value).toLocaleDateString()
-  } catch {
-    return String(value).slice(0, 10)
-  }
-}
-
 export default function AdminDashboard() {
-  const location = useLocation()
-  const { toastSuccess, toastError } = useToast()
+  const { toastError } = useToast()
   const [stats, setStats] = useState(null)
-  const [pending, setPending] = useState([])
   const [loading, setLoading] = useState(true)
-  const [actingId, setActingId] = useState(null)
 
   const load = async () => {
     setLoading(true)
     try {
-      const [s, p] = await Promise.all([
-        api.getAdminStats(),
-        api.getPendingVerifications(),
-      ])
-      setStats(s)
-      setPending(p.businesses || [])
+      const nextStats = await api.getAdminStats()
+      setStats(nextStats)
     } catch (err) {
       toastError('Could not load admin data', err.message || 'Check that you are logged in as admin.')
       setStats(null)
-      setPending([])
     } finally {
       setLoading(false)
     }
@@ -43,31 +26,10 @@ export default function AdminDashboard() {
     load()
   }, [])
 
-  useEffect(() => {
-    if (loading || location.hash !== '#pending-verifications') return
-    document.getElementById('pending-verifications')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [loading, location.hash])
-
-  const verify = async (id, approved) => {
-    setActingId(id)
-    try {
-      await api.verifyBusiness(id, approved)
-      toastSuccess(
-        approved ? 'Business approved' : 'Business rejected',
-        approved ? 'Verified badge is now available for this business.' : 'Request removed from pending list.'
-      )
-      await load()
-    } catch (err) {
-      toastError('Action failed', err.message || 'Could not update verification')
-    } finally {
-      setActingId(null)
-    }
-  }
-
   const cards = [
     { label: 'Total Users', value: stats?.totalUsers ?? '—', icon: Users, to: '/admin/users' },
     { label: 'Active Businesses', value: stats?.totalBusinesses ?? '—', icon: Building2, to: '/admin/verified-businesses' },
-    { label: 'Pending Verification', value: stats?.pendingVerifications ?? pending.length ?? '—', icon: FileCheck, to: '/admin#pending-verifications' },
+    { label: 'Pending Verification', value: stats?.pendingVerifications ?? '—', icon: FileCheck, to: '/admin/pending-verifications' },
     { label: 'Pending Bookings', value: stats?.pendingBookings ?? stats?.openReports ?? '—', icon: AlertTriangle, to: '/admin/bookings?status=pending' },
   ]
 
@@ -121,60 +83,7 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div id="pending-verifications" className="card-velvet scroll-mt-24 p-6">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="font-display text-lg font-semibold">Pending Verifications</h2>
-              <p className="text-sm text-gray-500">Business owners waiting for approval</p>
-            </div>
-            <span className="text-xs text-gray-400">{pending.length} waiting</span>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {loading && <p className="text-sm text-gray-400">Loading...</p>}
-            {!loading && pending.length === 0 && (
-              <p className="rounded-xl bg-velvet-cream p-6 text-center text-gray-500">
-                No pending verification requests.
-              </p>
-            )}
-            {pending.slice(0, 6).map((b) => (
-              <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-velvet-cream p-4">
-                <div className="min-w-0">
-                  <p className="font-medium text-velvet-charcoal">{b.business_name}</p>
-                  <p className="text-sm capitalize text-gray-500">
-                    {b.business_type}
-                    {b.owner_name ? ` · ${b.owner_name}` : ''}
-                    {b.city ? ` · ${b.city}` : ''}
-                  </p>
-                  <p className="mt-0.5 text-xs text-gray-400">
-                    Submitted {formatDate(b.created_at)}
-                    {b.owner_email ? ` · ${b.owner_email}` : ''}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled={actingId === b.id}
-                    onClick={() => verify(b.id, true)}
-                    className="rounded-lg bg-velvet-sage px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
-                  >
-                    Approve
-                  </button>
-                  <button
-                    type="button"
-                    disabled={actingId === b.id}
-                    onClick={() => verify(b.id, false)}
-                    className="rounded-lg bg-red-100 px-3 py-1.5 text-xs font-medium text-red-600 disabled:opacity-50"
-                  >
-                    Reject
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
+      <div>
         <div className="card-velvet p-6">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-5 w-5 text-velvet-burgundy" />

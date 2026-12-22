@@ -54,7 +54,7 @@ export function notificationHref(notification, role) {
 
   if (role === 'admin') {
     if (booking) return '/admin'
-    if (verification) return '/admin'
+    if (verification) return '/admin/pending-verifications'
     if (userRelated) return '/admin/users/customers'
     if (venueRelated) return '/admin/venues'
     return '/admin'

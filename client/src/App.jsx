@@ -23,6 +23,7 @@ import BusinessAddonServices from './pages/dashboard/BusinessAddonServices'
 import BusinessBookings from './pages/dashboard/BusinessBookings'
 import BusinessAvailability from './pages/dashboard/BusinessAvailability'
 import AdminVerifiedBusinesses from './pages/dashboard/AdminVerifiedBusinesses'
+import AdminPendingVerifications from './pages/dashboard/AdminPendingVerifications'
 import AdminBookings from './pages/dashboard/AdminBookings'
 import AdminUsers from './pages/dashboard/AdminUsers'
 import Catering from './pages/Catering'
@@ -82,7 +83,8 @@ export default function App() {
           <Route path="venues" element={<AdminVenues />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="users/:roleKey" element={<AdminUsers />} />
-          <Route path="verification" element={<Navigate to="/admin" replace />} />
+          <Route path="verification" element={<Navigate to="/admin/pending-verifications" replace />} />
+          <Route path="pending-verifications" element={<AdminPendingVerifications />} />
           <Route path="verified-businesses" element={<AdminVerifiedBusinesses />} />
           <Route path="bookings" element={<AdminBookings />} />
           <Route path="notifications" element={<NotificationsPage title="Admin Notifications" subtitle="Platform alerts and verification activity" />} />

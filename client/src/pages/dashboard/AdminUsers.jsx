@@ -73,7 +73,7 @@ export default function AdminUsers() {
             <Link
               key={tab.to}
               to={tab.to}
-              className={`min-h-10 rounded-full px-3.5 py-2 text-xs font-medium ${
+              className={`inline-flex h-9 items-center justify-center rounded-full px-3.5 text-xs font-medium leading-none ${
                 location.pathname === tab.to
                   ? 'bg-velvet-burgundy text-white'
                   : 'bg-velvet-cream text-gray-600 hover:bg-velvet-burgundy/10'

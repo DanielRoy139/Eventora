@@ -41,6 +41,7 @@ const menus = {
         { to: '/admin/users/admins', label: 'Admins' },
       ],
     },
+    { to: '/admin/pending-verifications', label: 'Pending Verifications', icon: FileCheck },
     { to: '/admin/verified-businesses', label: 'Verified Businesses', icon: FileCheck },
     { to: '/admin/bookings', label: 'Bookings', icon: Calendar },
     { to: '/admin/notifications', label: 'Notifications', icon: Bell },
