@@ -160,7 +160,7 @@ export default function DashboardLayout({ role }) {
     return <Navigate to="/login" replace />
   }
   const [unreadMessages, setUnreadMessages] = useState(0)
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(false) 
   const [mobileOpen, setMobileOpen] = useState(false)
   const onCountChange = useCallback((n) => setUnreadMessages(n), [])
 

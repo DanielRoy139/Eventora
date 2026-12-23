@@ -1,0 +1,16 @@
+---
+description: After 22 Dec 2026, only edit local code. No testing and no app, browser, database, or live access.
+alwaysApply: true
+---
+
+# Local code only
+
+From 23 Dec 2026 onward:
+
+- Only write and edit code in this local Eventora project.
+- Do not test. No browser checks, no login flows, no screenshots, no UI verification.
+- Do not access anything beyond local project files needed to edit code.
+- Do not start or use the app, localhost, database, Neon, APIs, or live/production.
+- Do not deploy, push live, or change hosted data.
+
+If a change would normally need a browser or database check, make the local code change only and stop.
